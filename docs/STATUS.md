@@ -12,6 +12,8 @@
 - **Дальше:** после согласования — миграции, RLS, сиды на 6 аккаунтов, тесты прав.
 
 ## Полоса B (фронтенд) — эта сессия
-- **Готово:** публичный репозиторий, `.gitignore`.
-- **В работе:** план фазы 0, идеи для 3 фич.
-- **Дальше:** каркас Next.js + деплой на Vercel, i18n ru/kk/en, дизайн-система, раздел 10 контракта.
+- **Готово:** репозиторий; каркас Next.js 16.5 (App Router, TS strict, Tailwind 4, ESLint); Vitest + Playwright (mobile + desktop) со smoke-тестами; `.env.example`; Vercel подключён к GitHub, push в `main` = прод-деплой.
+- **Прод:** https://secret-santa-tau-liard.vercel.app
+- **Проверки:** `pnpm check` (lint + typecheck + unit), `pnpm e2e`.
+- **В работе:** i18n ru/kk/en (next-intl), дизайн-система.
+- **Дальше:** раздел 10 контракта, экраны по порядку START_PROMPT (вход → группы → вишлист…).

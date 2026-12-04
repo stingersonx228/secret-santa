@@ -15,5 +15,5 @@
 - **Готово:** репозиторий; каркас Next.js 16.5 (App Router, TS strict, Tailwind 4, ESLint); Vitest + Playwright (mobile + desktop) со smoke-тестами; `.env.example`; Vercel подключён к GitHub, push в `main` = прод-деплой.
 - **Прод:** https://secret-santa-tau-liard.vercel.app
 - **Проверки:** `pnpm check` (lint + typecheck + unit), `pnpm e2e`.
-- **В работе:** i18n ru/kk/en (next-intl), дизайн-система.
-- **Дальше:** раздел 10 контракта, экраны по порядку START_PROMPT (вход → группы → вишлист…).
+- **Готово (фаза 0):** i18n ru/kk/en (next-intl, язык по браузеру, переключатель, тест полноты каталогов); дизайн-система (токены, Alegreya + Onest с казахскими буквами, Button/Card/Field/StateMessage/Spinner, иконки); первый экран; локализованные 404 / ошибка / загрузка; e2e на язык.
+- **Дальше:** раздел 10 контракта; экраны по порядку START_PROMPT (вход → профиль → группы → вишлист…) — данные подключаю после согласования контракта.

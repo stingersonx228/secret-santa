@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "Secret Santa",
+    "description": "Anonymous gift exchange: a group, a fair draw, wishlists and a chat with your giftee where the giver stays a secret."
+  },
+  "common": {
+    "appName": "Secret Santa",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "errorTitle": "Something went wrong",
+    "errorText": "Check your connection and try again.",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The link may be outdated or mistyped.",
+    "goHome": "Go home"
+  },
+  "locale": {
+    "label": "Language",
+    "ru": "Русский",
+    "kk": "Қазақша",
+    "en": "English"
+  },
+  "home": {
+    "title": "Gifts from the heart. Secrets that stay secret.",
+    "lead": "Gather your group, run a fair draw and chat with your giftee anonymously. Only the giver knows who gives to whom.",
+    "stepsTitle": "How it works",
+    "step1Title": "Group",
+    "step1Text": "Create a group and invite friends with a link or a code.",
+    "step2Title": "Wishlist",
+    "step2Text": "Share what you want, what to avoid and how much you like surprises.",
+    "step3Title": "Draw",
+    "step3Text": "The server assigns the pairs. Not even the organizer can see them."
+  }
+}

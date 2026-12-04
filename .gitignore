@@ -35,3 +35,7 @@ test-results/
 
 # keys
 *.pem
+
+# vitest/playwright cache
+/blob-report/
+/playwright/.cache/

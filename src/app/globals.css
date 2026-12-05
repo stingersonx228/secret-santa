@@ -11,6 +11,7 @@
   --color-night-high: #1a363d;
   --color-wire: #2c4a50;
   --color-wire-strong: #3d6168;
+  --color-wire-front: #6f948b;
 
   --color-snow: #eef3f1;
   --color-frost: #a9bdb8;
@@ -218,6 +219,7 @@
   border-radius: 45% 45% 50% 50% / 35% 35% 65% 65%;
   background: var(--color-bulb-off);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  transform-origin: 50% -4px;
 }
 
 .bulb::before {
@@ -236,14 +238,56 @@
   box-shadow:
     0 0 8px 2px color-mix(in srgb, currentColor 70%, transparent),
     0 0 22px 6px color-mix(in srgb, currentColor 28%, transparent);
-  animation: bulb-twinkle 3.2s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -0.37s);
+  animation:
+    bulb-on 420ms var(--ease-out-soft) calc(var(--wrap-delay, 0s) + var(--t, 0) * 1.1s) both,
+    bulb-twinkle 3.2s ease-in-out calc(var(--wrap-delay, 0s) + 1.4s + var(--i, 0) * 0.37s) infinite;
 }
 
-.garland-frame:hover .bulb.is-lit,
-.garland-frame:focus-within .bulb.is-lit {
+/* лампочка за текстом: меньше и тусклее, видна между буквами */
+.bulb--back {
+  width: 8px;
+  height: 12px;
+  margin-left: -4px;
+  filter: brightness(0.7) saturate(0.85);
+}
+
+.bulb--back.is-lit {
+  box-shadow: 0 0 6px 1px color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.bulb--back::before {
+  left: 1.5px;
+  width: 5px;
+}
+
+.garland-wrap__wire {
+  animation: wire-draw 1.1s var(--ease-out-soft) var(--wrap-delay, 0s) both;
+}
+
+.garland-wrap:hover .bulb.is-lit,
+.garland-wrap:focus-within .bulb.is-lit {
   animation: bulb-chase 1.1s linear infinite;
-  animation-delay: calc(var(--i) * 0.07s);
+  animation-delay: calc(var(--t, 0) * 1.1s);
+}
+
+@keyframes wire-draw {
+  from {
+    clip-path: inset(-60% 105% -60% -10%);
+  }
+  to {
+    clip-path: inset(-60% -10% -60% -10%);
+  }
+}
+
+@keyframes bulb-on {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 @keyframes bulb-twinkle {

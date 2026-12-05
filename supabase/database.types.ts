@@ -86,6 +86,33 @@ export type Database = {
           },
         ]
       }
+      chat_reads: {
+        Row: {
+          chat_id: string
+          last_read_at: string
+          side: string
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: string
+          last_read_at?: string
+          side: string
+        }
+        Update: {
+          chat_id?: string
+          last_read_at?: string
+          side?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_reads_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chats: {
         Row: {
           created_at: string
@@ -266,6 +293,42 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          author_role: string
+          body: string
+          chat_id: string
+          client_id: string
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_role: string
+          body: string
+          chat_id: string
+          client_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          author_role?: string
+          body?: string
+          chat_id?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -429,6 +492,14 @@ export type Database = {
           wishlist_filled: boolean
         }[]
       }
+      get_group_progress: {
+        Args: { p_group_id: string }
+        Returns: {
+          bought: number
+          received: number
+          total: number
+        }[]
+      }
       get_invite_preview: {
         Args: { p_code: string }
         Returns: {
@@ -436,6 +507,20 @@ export type Database = {
           group_id: string
           member_count: number
           name: string
+          status: string
+        }[]
+      }
+      get_my_assignment: {
+        Args: { p_group_id: string }
+        Returns: {
+          assignment_id: string
+          bought: boolean
+          chat_id: string
+          received: boolean
+          receiver_avatar_url: string
+          receiver_display_name: string
+          receiver_member_id: string
+          revealed: boolean
           status: string
         }[]
       }
@@ -455,6 +540,21 @@ export type Database = {
         }[]
       }
       get_my_member_id: { Args: { p_group_id: string }; Returns: string }
+      get_santa_chat: {
+        Args: { p_group_id: string }
+        Returns: {
+          chat_id: string
+          received: boolean
+          santa_left: boolean
+        }[]
+      }
+      get_unread_counts: {
+        Args: { p_group_id: string }
+        Returns: {
+          as_recipient: number
+          as_santa: number
+        }[]
+      }
       join_group: {
         Args: { p_code: string }
         Returns: {
@@ -470,6 +570,7 @@ export type Database = {
           set_id: string
         }[]
       }
+      mark_chat_read: { Args: { p_chat_id: string }; Returns: undefined }
       remove_exclusion: { Args: { p_set_id: string }; Returns: undefined }
       remove_member: {
         Args: { p_group_id: string; p_member_id: string }
@@ -482,6 +583,31 @@ export type Database = {
           participant_count: number
           status: string
         }[]
+      }
+      send_message: {
+        Args: { p_body: string; p_chat_id: string; p_client_id: string }
+        Returns: {
+          author_role: string
+          body: string
+          chat_id: string
+          client_id: string
+          created_at: string
+          id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "messages"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      set_bought: {
+        Args: { p_group_id: string; p_value: boolean }
+        Returns: undefined
+      }
+      set_received: {
+        Args: { p_group_id: string; p_value: boolean }
+        Returns: undefined
       }
       transfer_ownership: {
         Args: { p_group_id: string; p_member_id: string }

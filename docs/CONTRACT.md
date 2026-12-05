@@ -245,10 +245,10 @@ Bucket `avatars`, публичное чтение, запись только в 
 Автозапуск: pg_cron раз в 5 минут вызывает ту же логику для групп `open` с `draw_at <= now()` и `draw_failed_at is null`. При невозможности ставит `draw_failed_at` и шлёт организатору письмо один раз.
 
 ### 3.5 Моя пара
-**`get_my_assignment(p_group_id)` → `{ assignment_id, status, receiver: { member_id, display_name, avatar_url }, chat_id, bought, received, revealed } | null`**
+**`get_my_assignment(p_group_id)` → `[{ assignment_id, status, receiver_member_id, receiver_display_name, receiver_avatar_url, chat_id, bought, received, revealed }]`** (пустой массив = пары нет; поля получателя плоские, а не вложенный объект)
 Кто: участник. Возвращает пару, где он **даритель**. `null`, если жеребьёвки не было или пара закрыта и не заменена. Ошибки: `NOT_MEMBER`.
 
-**`get_santa_chat(p_group_id)` → `{ chat_id, received, santa_left } | null`**
+**`get_santa_chat(p_group_id)` → `[{ chat_id, received, santa_left }]`** (пустой массив = чата нет)
 Кто: участник. Для роли **получателя**. Возвращает **только** id чата, свой флаг «получено» и признак, что дарителя больше нет. Ни дарителя, ни `bought` не возвращает (SPEC 3.7: получатель не видит, куплен ли подарок). Ошибки: `NOT_MEMBER`.
 
 ### 3.6 Статусы и прогресс
@@ -260,11 +260,11 @@ Bucket `avatars`, публичное чтение, запись только в 
 **История:** `from('messages').select('id, chat_id, author_role, body, client_id, created_at').eq('chat_id', id).order('created_at')`. Пагинация через `lt('created_at', …)` и `limit(50)`.
 
 **`send_message(p_chat_id, p_body, p_client_id)` → `messages` row**
-Кто: сторона чата. `author_role` вычисляет сервер. Повтор с тем же `client_id` возвращает уже сохранённое сообщение, дубля нет (кнопка «повторить отправку»). Ставит в очередь письмо второй стороне не чаще 1 раза в 15 минут на чат и сторону.
+Кто: сторона чата. `author_role` вычисляет сервер. Повтор с тем же `client_id` возвращает уже сохранённое сообщение, дубля нет (кнопка «повторить отправку»). Ставит в очередь письмо второй стороне не чаще 1 раза в 15 минут на чат и сторону (подключится с очередью писем в M3). `body` обрезается по краям. Лимит 20 сообщений в минуту считается отдельно для каждой стороны чата.
 Ошибки: `NOT_FOUND`, `VALIDATION_FAILED` (`details: 'body'` пусто или > 2000), `RATE_LIMITED`.
 
-**`mark_chat_read(p_chat_id)` → void**
-**`get_unread_counts(p_group_id)` → `{ as_santa: int, as_recipient: int }`**
+**`mark_chat_read(p_chat_id)` → void** — посторонним `NOT_FOUND`.
+**`get_unread_counts(p_group_id)` → `[{ as_santa: int, as_recipient: int }]`** — непрочитанное считается по стороне чата; своё отправленное сообщение сам отмечает чат прочитанным для своей стороны (ответил, значит прочитал).
 
 **Realtime:**
 ```ts
@@ -402,3 +402,4 @@ supabase.channel(`chat:${chatId}`)
 - v1.1 (2026-12-05): M1 на проде: миграции `core_groups` и `demo_seed`, RPC 3.1–3.3, типы в `supabase/database.types.ts`. Пустые `details`/`hint` = `""`. Демо-аккаунты созданы (id `de000000-0000-4000-8000-00000000000N`), группа «Демо: до жеребьёвки» готова, остальные две в M2/M3. Внутренние функции живут в схеме `private` и через API не видны.
 - v1.2 (2026-12-05): демо-вход готов (`POST /api/demo/login`, коды ответов в 5.1). Профиль: `display_name` хранится без пробелов по краям (пустое только до онбординга), `avatar_url` только http(s). Тесты БД: `pnpm test:db` (встроенный Postgres, прод не трогает).
 - v1.3 (2026-12-05): жеребьёвка на проде: `draw_check` (+ `blocked_member_ids`), `run_draw`, автозапуск pg_cron `auto-draw` раз в 5 минут. Письма `draw_done`/`draw_failed` подключатся вместе с очередью писем в M3.
+- v1.4 (2026-12-05): на проде RPC 3.5–3.7 (пара, статусы, прогресс, чат, непрочитанное), таблицы `messages` и `chat_reads`, Realtime только `messages` (проверено вживую: получатель получает строку из 6 полей без id дарителя, посторонние ничего). Все три демо-группы готовы. `get_my_assignment` отдаёт поля получателя плоско.

@@ -27,6 +27,8 @@ async function hero(browser: Browser, baseURL: string, name: string, next = "/gr
 }
 
 const membersHeading = (page: Page) => page.getByRole("heading", { name: /^Участники \(\d+\)$/ });
+// Строка участника только в списке участников: у гирлянды свой скрытый список для экранного диктора.
+const memberRow = (page: Page, name: string) => page.getByRole("list", { name: /^Участники/ }).getByRole("listitem").filter({ hasText: name });
 
 test("полный цикл формирования группы", async ({ browser }, testInfo) => {
   test.setTimeout(180_000);
@@ -91,7 +93,7 @@ test("полный цикл формирования группы", async ({ bro
 
   // 7. Организатор исключает Дану: её исключения снимаются сами.
   await aliya.goto(groupUrl);
-  await aliya.getByRole("listitem").filter({ hasText: "Дана" }).getByRole("button", { name: "Исключить" }).click();
+  await memberRow(aliya, "Дана").getByRole("button", { name: "Исключить" }).click();
   await expect(membersHeading(aliya)).toHaveText("Участники (2)");
   await aliya.goto(`${groupUrl}/exclusions`);
   await expect(aliya.getByText("Исключений нет.")).toBeVisible();
@@ -108,9 +110,9 @@ test("полный цикл формирования группы", async ({ bro
   // 9. Организатор не может просто выйти; передаёт роль Дане и выходит.
   await aliya.goto(groupUrl);
   await expect(aliya.getByText("Чтобы выйти, сначала передайте роль организатора другому участнику.")).toBeVisible();
-  await aliya.getByRole("listitem").filter({ hasText: "Дана" }).getByRole("button", { name: "Сделать организатором" }).click();
+  await memberRow(aliya, "Дана").getByRole("button", { name: "Сделать организатором" }).click();
   // Ждём ответа сервера: строка Даны показывает новую роль, только потом вкладка «Настройки» пропадает.
-  await expect(aliya.getByRole("listitem").filter({ hasText: "Дана" })).toContainText("организатор", { timeout: 15_000 });
+  await expect(memberRow(aliya, "Дана")).toContainText("организатор", { timeout: 15_000 });
   await expect(aliya.getByRole("link", { name: "Настройки" })).toHaveCount(0, { timeout: 15_000 });
   await aliya.getByRole("button", { name: "Выйти из группы" }).click();
   await aliya.waitForURL(/\/groups$/);

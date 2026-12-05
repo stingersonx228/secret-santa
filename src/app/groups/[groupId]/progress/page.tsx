@@ -1,17 +1,14 @@
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/Card";
 import { StateMessage } from "@/components/ui/StateMessage";
+import { requireUser } from "@/lib/auth";
+import { errorCode } from "@/lib/errors";
 
-export default async function ProgressPage({ params }: { params: Promise<{ groupId: string }> }) {
+export default async function ProgressPage({ params }: PageProps<"/groups/[groupId]/progress">) {
   const { groupId } = await params;
-  const supabase = await createClient();
-
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/");
-
+  const { supabase } = await requireUser(`/groups/${groupId}/progress`);
   const t = await getTranslations("game");
+  const te = await getTranslations("errors");
 
   const { data: groups } = await supabase.rpc("get_my_groups");
   const group = groups?.find((g) => g.group_id === groupId);
@@ -24,11 +21,12 @@ export default async function ProgressPage({ params }: { params: Promise<{ group
     return <StateMessage icon="⏳" title={t("progress.noDrawTitle")} text={t("progress.noDrawText")} />;
   }
 
-  const { data: rows } = await supabase.rpc("get_group_progress", { p_group_id: groupId });
+  const { data: rows, error } = await supabase.rpc("get_group_progress", { p_group_id: groupId });
+  if (error) return <StateMessage tone="error" icon="!" title={te(errorCode(error))} />;
   const progress = rows?.[0];
 
   if (!progress) {
-    return <StateMessage icon="🎁" title={t("progress.noDataTitle")} text="" />;
+    return <StateMessage icon="🎁" title={t("progress.noDataTitle")} />;
   }
 
   const { total, bought, received } = progress;
@@ -37,7 +35,7 @@ export default async function ProgressPage({ params }: { params: Promise<{ group
 
   return (
     <div className="space-y-4">
-      <h2 className="font-display text-2xl font-bold text-pine">{t("progress.title")}</h2>
+      <h2 className="text-2xl font-bold text-ink">{t("progress.title")}</h2>
       <p className="text-sm text-muted">{t("progress.lead", { total })}</p>
 
       <div className="grid grid-cols-2 gap-3">

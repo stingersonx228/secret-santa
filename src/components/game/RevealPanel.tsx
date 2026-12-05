@@ -1,174 +1,139 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { useFormatter, useNow, useTranslations } from "next-intl";
+import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
+import { useErrorText } from "@/components/useErrorText";
+import { errorCode } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
 
-type Assignment = {
-  revealed: boolean;
+type Assignment = { revealed: boolean; receiver_display_name: string | null; receiver_avatar_url: string | null };
+type Reveal = {
+  giver_member_id: string | null;
+  giver_display_name: string | null;
+  giver_avatar_url: string | null;
+  receiver_member_id: string | null;
   receiver_display_name: string | null;
   receiver_avatar_url: string | null;
 };
 
-type Reveal = {
-  giver_display_name: string | null;
-  receiver_display_name: string | null;
-};
-
 type Props = {
   groupId: string;
-  initialAssignment: Assignment;
+  exchangeAt: string;
+  myMemberId: string | null;
+  initialAssignment: Assignment | null;
   initialReveals: Reveal[];
 };
 
-export function RevealPanel({ groupId, initialAssignment, initialReveals }: Props) {
+const POLL_MS = 5000;
+
+export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment, initialReveals }: Props) {
   const t = useTranslations("game");
-  const router = useRouter();
+  const errorText = useErrorText();
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 30_000 });
   const [assignment, setAssignment] = useState(initialAssignment);
   const [reveals, setReveals] = useState(initialReveals);
+  const [justRevealed, setJustRevealed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState(false);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  const open = now.getTime() >= new Date(exchangeAt).getTime();
+
+  // Пары в Realtime намеренно не публикуются (контракт 3.8): опрашиваем раз в 5 секунд, пока вкладка видна.
   useEffect(() => {
-    if (assignment.revealed) return;
-
-    async function poll() {
-      const supabase = createClient();
-      const [{ data: assignRows }, { data: revealRows }] = await Promise.all([
-        supabase.rpc("get_my_assignment", { p_group_id: groupId }),
-        supabase.rpc("get_reveals", { p_group_id: groupId }),
-      ]);
-      const a = assignRows?.[0];
-      if (a) setAssignment(a);
-      if (revealRows) setReveals(revealRows);
-      if (a?.revealed) {
-        clearInterval(intervalRef.current!);
-        setRevealed(true);
-      }
-    }
-
-    intervalRef.current = setInterval(poll, 5000);
-    return () => clearInterval(intervalRef.current!);
-  }, [groupId, assignment.revealed]);
+    const supabase = createClient();
+    const id = setInterval(async () => {
+      if (document.visibilityState !== "visible") return;
+      const { data } = await supabase.rpc("get_reveals", { p_group_id: groupId });
+      if (data) setReveals(data);
+    }, POLL_MS);
+    return () => clearInterval(id);
+  }, [groupId]);
 
   async function reveal() {
+    if (loading || !window.confirm(t("reveal.confirm"))) return;
     setLoading(true);
     setError(null);
-    try {
-      const supabase = createClient();
-      const { error: rpcError } = await supabase.rpc("reveal_my_pair", { p_group_id: groupId });
-      if (rpcError) {
-        if (rpcError.message.includes("REVEAL_NOT_YET")) {
-          setError(t("reveal.errorNotYet"));
-        } else if (rpcError.message.includes("ALREADY_REVEALED")) {
-          router.refresh();
-        } else {
-          setError(t("reveal.errorGeneric"));
-        }
-        return;
-      }
-      setRevealed(true);
-      const supabase2 = createClient();
-      const [{ data: assignRows }, { data: revealRows }] = await Promise.all([
-        supabase2.rpc("get_my_assignment", { p_group_id: groupId }),
-        supabase2.rpc("get_reveals", { p_group_id: groupId }),
-      ]);
-      if (assignRows?.[0]) setAssignment(assignRows[0]);
-      if (revealRows) setReveals(revealRows);
-    } finally {
+    const supabase = createClient();
+    const { error: rpcError } = await supabase.rpc("reveal_my_pair", { p_group_id: groupId });
+    if (rpcError && errorCode(rpcError) !== "ALREADY_REVEALED") {
       setLoading(false);
+      setError(errorText(rpcError));
+      return;
     }
+    const { data } = await supabase.rpc("get_reveals", { p_group_id: groupId });
+    if (data) setReveals(data);
+    setAssignment((a) => (a ? { ...a, revealed: true } : a));
+    setJustRevealed(true);
+    setLoading(false);
   }
 
-  const isRevealed = assignment.revealed || revealed;
-  const initials = (assignment.receiver_display_name ?? "?")[0].toUpperCase();
+  const mySanta = myMemberId ? reveals.find((r) => r.receiver_member_id === myMemberId) : undefined;
 
   return (
-    <div className="space-y-4">
-      {!isRevealed ? (
-        <div className="rounded-2xl bg-paper border border-line p-6 text-center space-y-4">
-          <div className="text-5xl animate-sway">🎄</div>
-          <p className="text-muted text-sm">{t("reveal.hint")}</p>
-          <div className="space-y-2">
-            <button
-              onClick={reveal}
-              disabled={loading}
-              aria-busy={loading}
-              className="w-full rounded-(--radius-control) bg-berry px-5 py-3 font-semibold text-cream disabled:opacity-40 hover:bg-berry-dark transition-colors"
-            >
-              {loading ? t("reveal.revealing") : t("reveal.cta")}
-            </button>
-            {error && <p className="text-xs text-berry">{error}</p>}
+    <div className="flex flex-col gap-4">
+      {assignment && !assignment.revealed ? (
+        <div className="flex flex-col items-center gap-4 rounded-(--radius-card) bg-night-raised p-6 text-center ring-1 ring-wire">
+          <div aria-hidden className="reveal-sway text-5xl">🎄</div>
+          <p className="text-muted">{t("reveal.hint")}</p>
+          {open ? (
+            <Button variant="danger" size="lg" className="w-full" loading={loading} onClick={reveal}>
+              {t("reveal.cta")}
+            </Button>
+          ) : (
+            <p className="rounded-xl bg-gold-soft px-4 py-3 text-sm text-gold-text">
+              {t("reveal.notYet", { date: format.dateTime(new Date(exchangeAt), { dateStyle: "long", timeStyle: "short" }) })}
+            </p>
+          )}
+          {error ? <p role="alert" className="text-sm text-berry">{error}</p> : null}
+        </div>
+      ) : null}
+
+      {assignment?.revealed ? (
+        <div className={`flex items-center gap-4 rounded-(--radius-card) bg-night-raised p-6 ring-1 ring-wire ${justRevealed ? "reveal-pop" : ""}`}>
+          <Avatar name={assignment.receiver_display_name} url={assignment.receiver_avatar_url} size="lg" />
+          <div>
+            <p className="text-sm text-muted">{t("reveal.yourGiftee")}</p>
+            <p className="font-display text-2xl font-bold text-ink">{assignment.receiver_display_name}</p>
           </div>
         </div>
-      ) : (
-        <div className={`rounded-2xl border border-line p-6 space-y-3 ${revealed ? "animate-reveal" : ""}`}>
-          <p className="text-xs text-muted uppercase tracking-wide">{t("reveal.yourGiftee")}</p>
-          <div className="flex items-center gap-4">
-            {assignment.receiver_avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={assignment.receiver_avatar_url}
-                alt={assignment.receiver_display_name ?? ""}
-                className="size-16 rounded-full object-cover ring-2 ring-berry/30"
-              />
-            ) : (
-              <div className="size-16 rounded-full bg-berry-soft flex items-center justify-center text-2xl font-bold text-berry">
-                {initials}
-              </div>
-            )}
+      ) : null}
+
+      <div className="flex items-center gap-4 rounded-(--radius-card) bg-night-raised p-6 ring-1 ring-wire">
+        {mySanta ? (
+          <>
+            <Avatar name={mySanta.giver_display_name} url={mySanta.giver_avatar_url} size="lg" />
             <div>
-              <p className="font-display text-2xl font-bold text-pine">
-                {assignment.receiver_display_name}
-              </p>
-              <p className="text-sm text-muted mt-0.5">{t("reveal.gifteeLabel")}</p>
+              <p className="text-sm text-muted">{t("reveal.yourSanta")}</p>
+              <p className="font-display text-2xl font-bold text-ink">{mySanta.giver_display_name ?? "?"}</p>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        ) : (
+          <>
+            <span aria-hidden className="grid size-16 place-items-center rounded-full bg-berry-soft text-3xl">🎅</span>
+            <p className="text-muted">{t("reveal.yourSantaHidden")}</p>
+          </>
+        )}
+      </div>
 
-      {reveals.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted uppercase tracking-wide">
-            {t("reveal.knownPairs")}
-          </p>
-          {reveals.map((r, i) => (
-            <div
-              key={i}
-              className="flex items-center gap-2 rounded-xl border border-line bg-paper px-4 py-2.5 text-sm"
+      <section className="flex flex-col gap-2" aria-labelledby="reveal-pairs">
+        <h3 id="reveal-pairs" className="text-sm font-semibold text-muted">{t("reveal.knownPairs")}</h3>
+        {reveals.length === 0 ? <p className="text-muted">{t("reveal.nobodyYet")}</p> : null}
+        <ul className="flex flex-col gap-2">
+          {reveals.map((r) => (
+            <li
+              key={`${r.giver_member_id}-${r.receiver_member_id}`}
+              className="reveal-pop flex items-center gap-2 rounded-xl bg-night-raised px-4 py-2.5 text-sm ring-1 ring-wire"
             >
-              <span className="font-semibold flex-1 text-ink">{r.giver_display_name}</span>
-              <span className="text-muted text-xs">→</span>
-              <span className="flex-1 text-right text-ink">{r.receiver_display_name}</span>
-            </div>
+              <span className="flex-1 truncate font-semibold text-ink">{r.giver_display_name ?? "?"}</span>
+              <span aria-hidden className="text-muted">🎁→</span>
+              <span className="flex-1 truncate text-right text-ink">{r.receiver_display_name ?? "?"}</span>
+            </li>
           ))}
-        </div>
-      )}
-
-      <style>{`
-        @keyframes sway {
-          0%, 100% { transform: rotate(-6deg); }
-          50% { transform: rotate(6deg); }
-        }
-        @keyframes reveal {
-          0% { opacity: 0; transform: scale(0.85) translateY(12px); }
-          60% { transform: scale(1.04) translateY(-2px); }
-          100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .animate-sway {
-          display: inline-block;
-          animation: sway 2.4s ease-in-out infinite;
-        }
-        .animate-reveal {
-          animation: reveal 0.55s cubic-bezier(0.34,1.56,0.64,1) both;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .animate-sway, .animate-reveal { animation: none; }
-        }
-      `}</style>
+        </ul>
+      </section>
     </div>
   );
 }

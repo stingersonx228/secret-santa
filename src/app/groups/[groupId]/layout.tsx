@@ -10,6 +10,10 @@ export default async function GroupLayout({ children, params }: LayoutProps<"/gr
   const { supabase } = await requireUser(`/groups/${groupId}`);
   const { data: groups } = await supabase.rpc("get_my_groups");
   const group = groups?.find((g) => g.group_id === groupId);
+  const { data: unreadRows } = group?.status === "drawn"
+    ? await supabase.rpc("get_unread_counts", { p_group_id: groupId })
+    : { data: null };
+  const unread = unreadRows?.[0];
   const t = await getTranslations("groups");
   const te = await getTranslations("errors");
 
@@ -21,7 +25,14 @@ export default async function GroupLayout({ children, params }: LayoutProps<"/gr
           <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-2 sm:px-6">
             <WoodTitle kicker={group.status === "drawn" ? t("statusDrawn") : t("statusOpen")}>{group.name}</WoodTitle>
           </div>
-          <GroupNav groupId={groupId} status={group.status} role={group.my_role} hasAssignment={group.has_assignment} />
+          <GroupNav
+            groupId={groupId}
+            status={group.status}
+            role={group.my_role}
+            hasAssignment={group.has_assignment}
+            unreadGift={unread?.as_santa ?? 0}
+            unreadSanta={unread?.as_recipient ?? 0}
+          />
           <main className="app-rise mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-6 pb-16 sm:px-6">{children}</main>
         </>
       ) : (

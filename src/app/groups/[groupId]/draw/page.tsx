@@ -1,72 +1,64 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/Card";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { DrawPanel } from "@/components/game/DrawPanel";
+import { requireUser } from "@/lib/auth";
+import { errorCode } from "@/lib/errors";
 
-export default async function DrawPage({ params }: { params: Promise<{ groupId: string }> }) {
+export default async function DrawPage({ params }: PageProps<"/groups/[groupId]/draw">) {
   const { groupId } = await params;
-  const supabase = await createClient();
+  const { supabase } = await requireUser(`/groups/${groupId}/draw`);
 
   const { data: groups } = await supabase.rpc("get_my_groups");
   const group = groups?.find((g) => g.group_id === groupId);
-
-  if (!group) redirect("/");
-
-  if (group.status === "drawn") {
-    redirect(`/groups/${groupId}/gift`);
-  }
+  if (!group) return null; // layout уже показал «вы не участник»
+  if (group.status === "drawn") redirect(`/groups/${groupId}/${group.has_assignment ? "gift" : "santa"}`);
 
   const t = await getTranslations("game");
+  const te = await getTranslations("errors");
 
   if (group.my_role !== "organizer") {
-    return (
-      <StateMessage
-        icon="⏳"
-        title={t("draw.waitingTitle")}
-        text={t("draw.waitingText")}
-      />
-    );
+    return <StateMessage icon="⏳" title={t("draw.waitingTitle")} text={t("draw.waitingText")} />;
   }
 
-  const { data: checkRows } = await supabase.rpc("draw_check", { p_group_id: groupId });
+  const [{ data: checkRows, error: checkError }, { data: members }] = await Promise.all([
+    supabase.rpc("draw_check", { p_group_id: groupId }),
+    supabase.rpc("get_group_members", { p_group_id: groupId }),
+  ]);
   const check = checkRows?.[0];
+  if (checkError || !check) {
+    return <StateMessage tone="error" icon="!" title={te(errorCode(checkError))} />;
+  }
 
-  const { data: membersRows } = await supabase.rpc("get_group_members", { p_group_id: groupId });
-  const membersMap = Object.fromEntries(
-    (membersRows ?? []).map((m) => [m.member_id, m.display_name]),
-  );
-
-  const blockedNames = (check?.blocked_member_ids ?? [])
-    .map((id) => membersMap[id] ?? id)
-    .filter(Boolean);
+  const names = new Map((members ?? []).map((m) => [m.member_id, m.display_name]));
+  const blockedNames = (check.blocked_member_ids ?? []).map((id) => names.get(id)).filter((n): n is string => !!n);
+  const tooFew = check.participant_count < 3;
 
   return (
-    <div className="space-y-4">
-      <Card className="p-6">
-        <h2 className="font-display text-2xl font-bold text-pine mb-1">{t("draw.title")}</h2>
-        <p className="text-muted text-sm mb-6">{t("draw.lead", { count: check?.participant_count ?? 0 })}</p>
+    <Card className="flex flex-col gap-4">
+      <div>
+        <h2 className="text-2xl font-bold text-ink">{t("draw.title")}</h2>
+        <p className="mt-1 text-muted">{t("draw.lead", { count: check.participant_count })}</p>
+      </div>
 
-        {check?.small_group_warning && (
-          <div className="mb-4 rounded-xl bg-gold-soft px-4 py-3 text-sm text-gold-text">
-            {t("draw.smallGroupWarning")}
-          </div>
-        )}
+      {check.small_group_warning ? (
+        <p className="rounded-xl bg-gold-soft px-4 py-3 text-sm text-gold-text">{t("draw.smallGroupWarning")}</p>
+      ) : null}
 
-        {!check?.feasible && blockedNames.length > 0 && (
-          <div className="mb-4 rounded-xl bg-berry-soft px-4 py-3 text-sm text-berry-dark">
-            <p className="font-semibold mb-1">{t("draw.impossibleTitle")}</p>
-            <p>{t("draw.impossibleText", { names: blockedNames.join(", ") })}</p>
-          </div>
-        )}
+      {!tooFew && !check.feasible ? (
+        <div role="alert" className="rounded-xl bg-berry-soft px-4 py-3 text-sm text-berry">
+          <p className="mb-1 font-semibold">{t("draw.impossibleTitle")}</p>
+          <p>{blockedNames.length > 0 ? t("draw.impossibleText", { names: blockedNames.join(", ") }) : t("draw.impossibleNoNames")}</p>
+          <p className="mt-1">{t("draw.removeExclusions")}</p>
+          <Link href={`/groups/${groupId}/exclusions`} className="mt-2 inline-block font-semibold text-pine underline">
+            {t("draw.editExclusions")}
+          </Link>
+        </div>
+      ) : null}
 
-        <DrawPanel
-          groupId={groupId}
-          feasible={check?.feasible ?? false}
-          participantCount={check?.participant_count ?? 0}
-        />
-      </Card>
-    </div>
+      {tooFew ? <p className="text-muted">{t("draw.tooFew")}</p> : <DrawPanel groupId={groupId} feasible={check.feasible} />}
+    </Card>
   );
 }

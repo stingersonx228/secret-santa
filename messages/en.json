@@ -20,31 +20,21 @@
     "en": "English"
   },
   "game": {
-    "groupLabel": "Group",
-    "tabDraw": "Draw",
-    "tabGift": "My gift",
-    "tabSanta": "My Santa",
-    "tabProgress": "Progress",
-    "tabReveal": "Reveal",
     "draw": {
       "title": "Draw",
       "lead": "Participants: {count}",
-      "blockedTitle": "Restrictions found",
-      "blockedText": "The following participants have set exclusions:",
-      "smallGroup": "Small group — the result may be less random.",
       "cta": "Run the draw",
       "running": "Running…",
-      "errorFeasible": "A draw is not possible with the current restrictions.",
-      "errorGeneric": "Error. Please try again.",
-      "notOrganizerTitle": "Organizers only",
-      "notOrganizerText": "Only the group organizer can run the draw.",
       "waitingTitle": "Organizers only",
       "waitingText": "Wait for the organizer to run the draw.",
       "smallGroupWarning": "Small group — the result may be less random.",
       "impossibleTitle": "Draw not possible",
       "impossibleText": "The following participants have conflicting exclusions: {names}.",
-      "alreadyDrawnTitle": "Already drawn",
-      "alreadyDrawnText": "This group has already had its draw."
+      "confirm": "Run the draw now? It can't be undone: pairs are locked and nobody else can join.",
+      "tooFew": "The draw needs at least 3 participants. Invite more people.",
+      "removeExclusions": "Relax the exclusions to make the draw possible.",
+      "editExclusions": "Edit exclusions",
+      "impossibleNoNames": "Pairs can't be formed with the current exclusions."
     },
     "gift": {
       "title": "My gift",
@@ -55,7 +45,10 @@
       "boughtMark": "Mark as bought",
       "boughtDone": "Gift bought ✓",
       "noAssignmentTitle": "No giftee assigned yet",
-      "noAssignmentText": "Wait for the draw to happen."
+      "noAssignmentText": "Wait for the draw to happen.",
+      "link": "Open link",
+      "doNotGift": "Please don't gift",
+      "sizes": "Sizes"
     },
     "santa": {
       "from": "Gift from",
@@ -74,7 +67,11 @@
       "send": "Send",
       "secretSanta": "Secret Santa",
       "tooLong": "Message too long (max 2000 characters).",
-      "sendFailed": "Failed to send. Please try again."
+      "sendFailed": "Failed to send. Please try again.",
+      "back": "Back",
+      "withRecipient": "Chat with your giftee: {name}",
+      "withSanta": "Chat with your Secret Santa",
+      "charsLeft": "{count} left"
     },
     "progress": {
       "title": "Group progress",
@@ -90,19 +87,18 @@
     },
     "reveal": {
       "title": "Reveal",
-      "hint": "Press the button to find out who your Secret Santa is.",
-      "cta": "Reveal my Santa",
-      "revealing": "Revealing…",
+      "hint": "Show the group who you were gifting. You'll see your own Santa once they reveal too.",
+      "cta": "Reveal who I'm gifting",
       "yourSanta": "Your Secret Santa",
       "knownPairs": "Known pairs",
-      "errorNotYet": "Too early — wait for the organizer to allow reveals.",
-      "errorGeneric": "Error. Please try again.",
       "noDrawTitle": "Draw hasn't happened yet",
       "noDrawText": "Reveal will be available after the draw.",
-      "noAssignmentTitle": "No giftee assigned",
-      "noAssignmentText": "Wait for the draw to happen.",
       "yourGiftee": "You are giving to",
-      "gifteeLabel": "Your giftee"
+      "gifteeLabel": "Your giftee",
+      "confirm": "Reveal your pair? The whole group will see it, and it can't be undone.",
+      "notYet": "Revealing opens on {date}.",
+      "yourSantaHidden": "Your Santa hasn't revealed yet.",
+      "nobodyYet": "Nobody has revealed yet."
     }
   },
   "home": {

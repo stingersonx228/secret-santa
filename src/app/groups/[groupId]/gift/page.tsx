@@ -1,27 +1,28 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
+import { Avatar } from "@/components/ui/Avatar";
+import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { BoughtToggle } from "@/components/game/BoughtToggle";
+import { requireUser } from "@/lib/auth";
+import { errorCode } from "@/lib/errors";
 
-export default async function GiftPage({ params }: { params: Promise<{ groupId: string }> }) {
+/** Только http(s): ссылку из чужого вишлиста не даём открыть как javascript: или data:. */
+const safeHref = (url: string) => (/^https?:\/\//i.test(url) ? url : null);
+
+export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/gift">) {
   const { groupId } = await params;
-  const supabase = await createClient();
-
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/");
-
+  const { supabase } = await requireUser(`/groups/${groupId}/gift`);
   const t = await getTranslations("game");
+  const te = await getTranslations("errors");
 
-  const { data: assignRows } = await supabase.rpc("get_my_assignment", { p_group_id: groupId });
+  const { data: assignRows, error } = await supabase.rpc("get_my_assignment", { p_group_id: groupId });
+  if (error) return <StateMessage tone="error" icon="!" title={te(errorCode(error))} />;
+
   const assignment = assignRows?.[0];
-
   if (!assignment) {
-    return (
-      <StateMessage icon="🎁" title={t("gift.noAssignmentTitle")} text={t("gift.noAssignmentText")} />
-    );
+    return <StateMessage icon="🎁" title={t("gift.noAssignmentTitle")} text={t("gift.noAssignmentText")} />;
   }
 
   const memberId = assignment.receiver_member_id;
@@ -31,78 +32,65 @@ export default async function GiftPage({ params }: { params: Promise<{ groupId: 
       .from("wishlist_items")
       .select("id, title, comment, url, price_text")
       .eq("member_id", memberId)
-      .order("position"),
+      .order("position")
+      .order("created_at"),
   ]);
+  const hasItems = !!items && items.length > 0;
 
   return (
-    <div className="space-y-4">
-      <Card className="p-6">
-        <div className="flex items-center gap-3 mb-4">
-          {assignment.receiver_avatar_url ? (
-            <img
-              src={assignment.receiver_avatar_url}
-              alt=""
-              className="size-12 rounded-full object-cover ring-2 ring-line"
-            />
-          ) : (
-            <div className="size-12 rounded-full bg-pine-soft flex items-center justify-center text-pine font-bold text-lg">
-              {assignment.receiver_display_name?.[0] ?? "?"}
-            </div>
-          )}
+    <>
+      <Card className="flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <Avatar name={assignment.receiver_display_name} url={assignment.receiver_avatar_url} size="lg" />
           <div>
-            <p className="text-xs text-muted uppercase tracking-wide">{t("gift.gifting")}</p>
-            <p className="font-display text-xl font-bold">{assignment.receiver_display_name}</p>
+            <p className="text-sm text-muted">{t("gift.toLabel")}</p>
+            <p className="font-display text-2xl font-bold text-ink">{assignment.receiver_display_name}</p>
           </div>
         </div>
-
         <BoughtToggle groupId={groupId} bought={assignment.bought} />
-
-        <Link
-          href={`/groups/${groupId}/chat/${assignment.chat_id}`}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-(--radius-control) border border-line py-2.5 text-sm font-semibold text-pine hover:bg-pine-soft transition-colors"
-        >
-          💬 {t("gift.openChat")}
+        <Link href={`/groups/${groupId}/chat/${assignment.chat_id}`} className={buttonClasses("secondary")}>
+          💬 {t("gift.chatLink")}
         </Link>
       </Card>
 
-      {(items && items.length > 0) && (
-        <Card className="p-6">
-          <h2 className="font-display text-lg font-bold mb-3">{t("gift.wishlistTitle")}</h2>
-          <ul className="space-y-3">
-            {items.map((item) => (
-              <li key={item.id} className="border-b border-line pb-3 last:border-0 last:pb-0">
-                <p className="font-semibold text-sm">{item.title}</p>
-                {item.price_text && <p className="text-xs text-muted mt-0.5">{item.price_text}</p>}
-                {item.comment && <p className="text-xs text-muted mt-1">{item.comment}</p>}
-                {item.url && (
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-pine underline mt-1 inline-block"
-                  >
-                    {t("gift.link")} ↗
-                  </a>
-                )}
-              </li>
-            ))}
+      <Card className="flex flex-col gap-3">
+        <h2 className="text-xl font-bold text-ink">{t("gift.wishlistTitle")}</h2>
+        {hasItems ? (
+          <ul className="flex flex-col divide-y divide-line">
+            {items.map((item) => {
+              const href = item.url ? safeHref(item.url) : null;
+              return (
+                <li key={item.id} className="py-3 first:pt-0 last:pb-0">
+                  <p className="font-semibold break-words text-ink">{item.title}</p>
+                  {item.price_text ? <p className="mt-0.5 text-sm text-muted">{item.price_text}</p> : null}
+                  {item.comment ? <p className="mt-1 text-sm break-words whitespace-pre-wrap text-muted">{item.comment}</p> : null}
+                  {href ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 inline-block text-sm font-semibold text-pine underline">
+                      {t("gift.link")} ↗
+                    </a>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
-        </Card>
-      )}
+        ) : (
+          <p className="text-muted">{t("gift.wishlistEmpty")}</p>
+        )}
+      </Card>
 
-      {wishlist?.do_not_gift && (
-        <Card className="p-5">
-          <p className="text-xs text-muted uppercase tracking-wide mb-1">{t("gift.doNotGift")}</p>
-          <p className="text-sm">{wishlist.do_not_gift}</p>
+      {wishlist?.do_not_gift ? (
+        <Card>
+          <p className="mb-1 text-sm text-muted">{t("gift.doNotGift")}</p>
+          <p className="break-words whitespace-pre-wrap text-ink">{wishlist.do_not_gift}</p>
         </Card>
-      )}
+      ) : null}
 
-      {wishlist?.sizes && (
-        <Card className="p-5">
-          <p className="text-xs text-muted uppercase tracking-wide mb-1">{t("gift.sizes")}</p>
-          <p className="text-sm">{wishlist.sizes}</p>
+      {wishlist?.sizes ? (
+        <Card>
+          <p className="mb-1 text-sm text-muted">{t("gift.sizes")}</p>
+          <p className="break-words whitespace-pre-wrap text-ink">{wishlist.sizes}</p>
         </Card>
-      )}
-    </div>
+      ) : null}
+    </>
   );
 }

@@ -1,118 +1,151 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { useErrorText } from "@/components/useErrorText";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "../../../supabase/database.types";
 
-type Message = Database["public"]["Tables"]["messages"]["Row"];
+type Row = Database["public"]["Tables"]["messages"]["Row"];
+type Message = Row & { pending?: boolean; failed?: boolean };
+
+const MAX = 2000;
 
 type Props = {
   chatId: string;
   groupId: string;
   myRole: "santa" | "recipient";
-  initialMessages: Message[];
+  /** Имя получателя для дарителя; у получателя собеседник всегда «Тайный Санта». */
+  peerName: string | null;
+  initialMessages: Row[];
 };
 
-export function ChatPanel({ chatId, groupId, myRole, initialMessages }: Props) {
+/** Новое сообщение заменяет своё оптимистичное по client_id; список всегда по времени. */
+function merge(list: Message[], row: Row): Message[] {
+  const rest = list.filter((m) => m.id !== row.id && m.client_id !== row.client_id);
+  return [...rest, row].sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
+
+export function ChatPanel({ chatId, groupId, myRole, peerName, initialMessages }: Props) {
   const t = useTranslations("game");
+  const errorText = useErrorText();
+  const format = useFormatter();
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [body, setBody] = useState("");
-  const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const lastSeen = useRef(initialMessages.at(-1)?.created_at ?? null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView({ block: "end" });
+    const last = messages.filter((m) => !m.pending && !m.failed).at(-1);
+    if (last) lastSeen.current = last.created_at;
   }, [messages]);
+
+  // Догружаем то, что пришло, пока канал был отключён (сон телефона, смена сети).
+  const catchUp = useCallback(async () => {
+    let query = createClient()
+      .from("messages")
+      .select("id, chat_id, author_role, body, client_id, created_at")
+      .eq("chat_id", chatId)
+      .order("created_at");
+    if (lastSeen.current) query = query.gt("created_at", lastSeen.current);
+    const { data } = await query.limit(100);
+    if (data?.length) setMessages((prev) => data.reduce(merge, prev));
+  }, [chatId]);
 
   useEffect(() => {
     const supabase = createClient();
+    let subscribedOnce = false;
     const channel = supabase
       .channel(`chat:${chatId}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${chatId}` },
         (payload) => {
-          const msg = payload.new as Message;
-          setMessages((prev) => {
-            if (prev.some((m) => m.id === msg.id || m.client_id === msg.client_id)) return prev;
-            return [...prev, msg];
-          });
+          const row = payload.new as Row;
+          setMessages((prev) => merge(prev, row));
+          if (row.author_role !== myRole) void supabase.rpc("mark_chat_read", { p_chat_id: chatId });
         },
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status !== "SUBSCRIBED") return;
+        if (subscribedOnce) void catchUp();
+        subscribedOnce = true;
+      });
+    const onVisible = () => { if (document.visibilityState === "visible") void catchUp(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      void supabase.removeChannel(channel);
+    };
+  }, [chatId, myRole, catchUp]);
 
-    return () => { supabase.removeChannel(channel); };
-  }, [chatId]);
-
-  async function send(e: React.FormEvent) {
-    e.preventDefault();
-    const text = body.trim();
-    if (!text || sending) return;
-    if (text.length > 2000) {
-      setError(t("chat.tooLong"));
+  async function deliver(text: string, clientId: string) {
+    setMessages((prev) =>
+      prev.some((m) => m.client_id === clientId)
+        ? prev.map((m) => (m.client_id === clientId ? { ...m, pending: true, failed: false } : m))
+        : [...prev, { id: clientId, chat_id: chatId, author_role: myRole, body: text, client_id: clientId, created_at: new Date().toISOString(), pending: true }],
+    );
+    // Повтор с тем же client_id сервер не задвоит (контракт 3.7).
+    const { data, error: rpcError } = await createClient().rpc("send_message", { p_chat_id: chatId, p_body: text, p_client_id: clientId });
+    if (rpcError || !data) {
+      setError(rpcError ? errorText(rpcError) : t("chat.sendFailed"));
+      setMessages((prev) => prev.map((m) => (m.client_id === clientId ? { ...m, pending: false, failed: true } : m)));
       return;
     }
-
-    const clientId = crypto.randomUUID();
-    const optimistic: Message = {
-      id: clientId,
-      chat_id: chatId,
-      author_role: myRole,
-      body: text,
-      client_id: clientId,
-      created_at: new Date().toISOString(),
-    };
-
-    setMessages((prev) => [...prev, optimistic]);
-    setBody("");
-    setSending(true);
-    setError(null);
-
-    try {
-      const supabase = createClient();
-      const { error: rpcError } = await supabase.rpc("send_message", {
-        p_chat_id: chatId,
-        p_body: text,
-        p_client_id: clientId,
-      });
-      if (rpcError) {
-        setMessages((prev) => prev.filter((m) => m.client_id !== clientId));
-        setError(t("chat.sendFailed"));
-        setBody(text);
-      }
-    } finally {
-      setSending(false);
-    }
+    setMessages((prev) => merge(prev, data));
   }
 
-  const peerLabel = myRole === "santa" ? undefined : t("chat.secretSanta");
+  function send(e?: React.FormEvent) {
+    e?.preventDefault();
+    const text = body.trim();
+    if (!text) return;
+    if (text.length > MAX) return setError(t("chat.tooLong"));
+    setBody("");
+    setError(null);
+    void deliver(text, crypto.randomUUID());
+  }
+
+  const back = `/groups/${groupId}/${myRole === "santa" ? "gift" : "santa"}`;
+  const left = MAX - body.length;
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-10rem)]">
-      <div className="flex-1 overflow-y-auto space-y-3 pb-2">
-        {messages.length === 0 && (
-          <p className="text-center text-muted text-sm py-8">{t("chat.empty")}</p>
-        )}
+    <div className="flex h-[70dvh] min-h-80 flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <Link href={back} className="inline-flex min-h-11 items-center rounded-(--radius-control) px-2 font-semibold text-pine hover:bg-night-high">
+          ← {t("chat.back")}
+        </Link>
+        <h2 className="truncate text-lg font-bold text-ink">
+          {myRole === "santa" ? t("chat.withRecipient", { name: peerName ?? "?" }) : t("chat.withSanta")}
+        </h2>
+      </div>
+
+      <div className="flex-1 space-y-3 overflow-y-auto rounded-(--radius-card) bg-night-raised p-3 ring-1 ring-wire" aria-live="polite">
+        {messages.length === 0 ? <p className="py-8 text-center text-sm text-muted">{t("chat.empty")}</p> : null}
         {messages.map((msg) => {
-          const isMine = msg.author_role === myRole;
+          const mine = msg.author_role === myRole;
           return (
-            <div key={msg.id} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
+            <div key={msg.client_id ?? msg.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
-                  isMine
-                    ? "bg-pine text-cream rounded-br-sm"
-                    : "bg-paper ring-1 ring-line text-ink rounded-bl-sm"
-                }`}
+                className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
+                  mine ? "rounded-br-sm bg-pine text-cream" : "rounded-bl-sm bg-night-high text-ink ring-1 ring-line"
+                } ${msg.pending ? "opacity-60" : ""}`}
               >
-                {!isMine && peerLabel && (
-                  <p className="text-xs opacity-60 mb-1">{peerLabel}</p>
+                {!mine ? (
+                  <p className="mb-1 text-xs opacity-70">{myRole === "recipient" ? t("chat.secretSanta") : peerName}</p>
+                ) : null}
+                <p className="break-words whitespace-pre-wrap">{msg.body}</p>
+                {msg.failed ? (
+                  <button type="button" onClick={() => void deliver(msg.body, msg.client_id ?? msg.id)} className="mt-1 text-xs font-semibold underline">
+                    ⚠ {t("chat.sendFailed")}
+                  </button>
+                ) : (
+                  <p className={`mt-1 text-xs opacity-60 ${mine ? "text-right" : ""}`}>
+                    {format.dateTime(new Date(msg.created_at), { hour: "2-digit", minute: "2-digit" })}
+                  </p>
                 )}
-                <p className="whitespace-pre-wrap break-words">{msg.body}</p>
-                <p className={`text-xs mt-1 ${isMine ? "opacity-60 text-right" : "opacity-40"}`}>
-                  {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                </p>
               </div>
             </div>
           );
@@ -120,28 +153,32 @@ export function ChatPanel({ chatId, groupId, myRole, initialMessages }: Props) {
         <div ref={bottomRef} />
       </div>
 
-      {error && (
-        <p className="text-xs text-berry text-center py-1">{error}</p>
-      )}
+      {error ? <p role="alert" className="text-center text-sm text-berry">{error}</p> : null}
 
-      <form onSubmit={send} className="flex gap-2 pt-2 border-t border-line">
-        <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(e as never); }
-          }}
-          placeholder={t("chat.placeholder")}
-          rows={1}
-          maxLength={2000}
-          className="flex-1 resize-none rounded-(--radius-control) border border-line bg-paper px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pine/40"
-          aria-label={t("chat.placeholder")}
-        />
+      <form onSubmit={send} className="flex items-end gap-2">
+        <div className="flex flex-1 flex-col gap-1">
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                send();
+              }
+            }}
+            placeholder={t("chat.placeholder")}
+            aria-label={t("chat.placeholder")}
+            rows={2}
+            maxLength={MAX}
+            className="w-full resize-none rounded-(--radius-control) border border-line bg-night-raised px-4 py-3 text-base text-ink placeholder:text-ink-dim focus:ring-2 focus:ring-pine/40 focus:outline-none"
+          />
+          {left < 200 ? <p className="text-right text-xs text-muted">{t("chat.charsLeft", { count: left })}</p> : null}
+        </div>
         <button
           type="submit"
-          disabled={!body.trim() || sending}
-          className="rounded-(--radius-control) bg-pine px-4 text-cream disabled:opacity-40 hover:bg-pine-dark transition-colors"
+          disabled={!body.trim()}
           aria-label={t("chat.send")}
+          className="grid size-12 shrink-0 place-items-center rounded-(--radius-control) bg-pine text-lg text-cream transition-colors hover:bg-pine-dark disabled:opacity-40"
         >
           ➤
         </button>

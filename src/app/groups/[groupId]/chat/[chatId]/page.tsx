@@ -1,29 +1,33 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getTranslations } from "next-intl/server";
+import { StateMessage } from "@/components/ui/StateMessage";
 import { ChatPanel } from "@/components/game/ChatPanel";
+import { requireUser } from "@/lib/auth";
 
-export default async function ChatPage({
-  params,
-}: {
-  params: Promise<{ groupId: string; chatId: string }>;
-}) {
+const PAGE = 50;
+
+export default async function ChatPage({ params }: PageProps<"/groups/[groupId]/chat/[chatId]">) {
   const { groupId, chatId } = await params;
-  const supabase = await createClient();
+  const { supabase } = await requireUser(`/groups/${groupId}/chat/${chatId}`);
+  const te = await getTranslations("errors");
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/");
+  // Роль определяем по своим чатам, а не по догадке: чужой chatId → «не найдено».
+  const [{ data: assignRows }, { data: santaRows }] = await Promise.all([
+    supabase.rpc("get_my_assignment", { p_group_id: groupId }),
+    supabase.rpc("get_santa_chat", { p_group_id: groupId }),
+  ]);
+  const assignment = assignRows?.[0];
+  const santaChat = santaRows?.[0];
+  const myRole = assignment?.chat_id === chatId ? "santa" : santaChat?.chat_id === chatId ? "recipient" : null;
+  if (!myRole) return <StateMessage tone="error" icon="!" title={te("NOT_FOUND")} />;
 
-  const { data: messages } = await supabase
+  // Последние PAGE сообщений, в хронологическом порядке.
+  const { data: latest, error } = await supabase
     .from("messages")
     .select("id, chat_id, author_role, body, client_id, created_at")
     .eq("chat_id", chatId)
-    .order("created_at")
-    .limit(50);
-
-  // Определяем роль текущего пользователя: проверяем get_my_assignment
-  const { data: assignRows } = await supabase.rpc("get_my_assignment", { p_group_id: groupId });
-  const assignment = assignRows?.[0];
-  const myRole: "santa" | "recipient" = assignment?.chat_id === chatId ? "santa" : "recipient";
+    .order("created_at", { ascending: false })
+    .limit(PAGE);
+  if (error) return <StateMessage tone="error" icon="!" title={te("UNKNOWN")} />;
 
   await supabase.rpc("mark_chat_read", { p_chat_id: chatId });
 
@@ -32,7 +36,8 @@ export default async function ChatPage({
       chatId={chatId}
       groupId={groupId}
       myRole={myRole}
-      initialMessages={messages ?? []}
+      peerName={myRole === "santa" ? assignment?.receiver_display_name ?? null : null}
+      initialMessages={(latest ?? []).reverse()}
     />
   );
 }

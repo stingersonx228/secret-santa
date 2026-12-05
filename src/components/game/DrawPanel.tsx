@@ -4,55 +4,40 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import { useErrorText } from "@/components/useErrorText";
+import { errorCode } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
 
-type Props = { groupId: string; feasible: boolean; participantCount: number };
-
-export function DrawPanel({ groupId, feasible, participantCount }: Props) {
+export function DrawPanel({ groupId, feasible }: { groupId: string; feasible: boolean }) {
   const t = useTranslations("game");
+  const errorText = useErrorText();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleDraw() {
+    if (loading || !window.confirm(t("draw.confirm"))) return;
     setError(null);
     setLoading(true);
-    try {
-      const supabase = createClient();
-      const { error: rpcError } = await supabase.rpc("run_draw", { p_group_id: groupId });
-      if (rpcError) {
-        setError(t(`errors.${rpcError.message}` as never, {}, { fallback: t("errors.UNKNOWN") }));
-      } else {
-        router.refresh();
-        router.push(`/groups/${groupId}/gift`);
-      }
-    } finally {
-      setLoading(false);
+    const { error: rpcError } = await createClient().rpc("run_draw", { p_group_id: groupId });
+    if (!rpcError || errorCode(rpcError) === "DRAW_ALREADY_DONE") {
+      // Уже проведена (в том числе второй вкладкой или по расписанию): просто показываем итог.
+      router.push(`/groups/${groupId}/gift`);
+      router.refresh();
+      return;
     }
-  }
-
-  if (participantCount < 3) {
-    return <p className="text-muted text-sm">{t("draw.tooFew")}</p>;
+    setLoading(false);
+    setError(errorText(rpcError));
+    // Состав или исключения могли измениться: страница пересчитает draw_check и назовёт, кому не хватает пары.
+    if (errorCode(rpcError) === "DRAW_IMPOSSIBLE" || errorCode(rpcError) === "TOO_FEW_MEMBERS") router.refresh();
   }
 
   return (
-    <div className="space-y-3">
-      {error && (
-        <p className="rounded-xl bg-berry-soft px-4 py-3 text-sm text-berry-dark">{error}</p>
-      )}
-      <Button
-        onClick={handleDraw}
-        loading={loading}
-        loadingLabel={t("draw.running")}
-        disabled={!feasible}
-        size="lg"
-        className="w-full"
-      >
-        {t("draw.button")}
+    <div className="flex flex-col gap-3">
+      {error ? <p role="alert" className="rounded-xl bg-berry-soft px-4 py-3 text-sm text-berry">{error}</p> : null}
+      <Button onClick={handleDraw} loading={loading} loadingLabel={t("draw.running")} disabled={!feasible} size="lg" className="w-full">
+        {t("draw.cta")}
       </Button>
-      {!feasible && (
-        <p className="text-center text-xs text-muted">{t("draw.removeExclusions")}</p>
-      )}
     </div>
   );
 }

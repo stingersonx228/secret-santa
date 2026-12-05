@@ -111,6 +111,11 @@ export default async function notificationTests(h) {
 
   // --- экранирование для писем
   h.assert.equal((await h.q(`select private.html_escape('<script>"&')`)).rows[0].html_escape, '&lt;script&gt;&quot;&amp;');
+  // Ключи Mailjet длинные: base64 в Postgres режет строку на 76 символов, заголовок должен быть одной строкой.
+  const key = 'k'.repeat(32), secret = 's'.repeat(32);
+  const auth = (await h.q('select private.basic_auth($1, $2) a', [key, secret])).rows[0].a;
+  h.assert.equal(auth, 'Basic ' + Buffer.from(`${key}:${secret}`).toString('base64'));
   await h.rejects(h.asUser(grp.owner, 'select private.send_pending_emails()'), /permission denied/);
+  await h.rejects(h.asUser(grp.owner, "select private.basic_auth('a', 'b')"), /permission denied/);
   h.log('письма: имена групп экранируются, отправка недоступна клиентам');
 }

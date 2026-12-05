@@ -18,6 +18,8 @@ export function ExclusionsEditor({ groupId, members, sets }: { groupId: string; 
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const name = (id: string) => members.find((m) => m.member_id === id)?.display_name ?? "?";
+  // Имена в наборе в порядке списка участников, а не в порядке внутренних id.
+  const order = (id: string) => members.findIndex((m) => m.member_id === id);
 
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
@@ -49,7 +51,7 @@ export function ExclusionsEditor({ groupId, members, sets }: { groupId: string; 
           <ul className="flex flex-col divide-y divide-line">
             {sets.map((s) => (
               <li key={s.set_id} className="flex items-center justify-between gap-3 py-3">
-                <p className="text-ink">{s.member_ids.map(name).join(" · ")}</p>
+                <p className="text-ink">{[...s.member_ids].sort((a, b) => order(a) - order(b)).map(name).join(" · ")}</p>
                 <Button variant="ghost" className="min-h-10 px-3 text-sm text-berry" loading={pending === s.set_id} onClick={() => remove(s.set_id)}>{t("remove")}</Button>
               </li>
             ))}

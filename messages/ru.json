@@ -20,6 +20,12 @@
     "en": "English"
   },
   "game": {
+    "groupLabel": "Группа",
+    "tabDraw": "Жеребьёвка",
+    "tabGift": "Мой подарок",
+    "tabSanta": "Мне дарят",
+    "tabProgress": "Прогресс",
+    "tabReveal": "Раскрытие",
     "draw": {
       "title": "Жеребьёвка",
       "lead": "Участников: {count}",
@@ -32,6 +38,11 @@
       "errorGeneric": "Ошибка. Попробуйте ещё раз.",
       "notOrganizerTitle": "Только организатор",
       "notOrganizerText": "Запустить жеребьёвку может только организатор группы.",
+      "waitingTitle": "Только организатор",
+      "waitingText": "Дождитесь, когда организатор проведёт жеребьёвку.",
+      "smallGroupWarning": "Группа небольшая — результат может оказаться менее случайным.",
+      "impossibleTitle": "Жеребьёвка невозможна",
+      "impossibleText": "У следующих участников конфликтующие ограничения: {names}.",
       "alreadyDrawnTitle": "Уже проведена",
       "alreadyDrawnText": "Жеребьёвка в этой группе уже состоялась."
     },
@@ -89,7 +100,9 @@
       "noDrawTitle": "Жеребьёвка не проводилась",
       "noDrawText": "Раскрытие будет доступно после жеребьёвки.",
       "noAssignmentTitle": "Получатель не назначен",
-      "noAssignmentText": "Дождитесь жеребьёвки."
+      "noAssignmentText": "Дождитесь жеребьёвки.",
+      "yourGiftee": "Вы дарите",
+      "gifteeLabel": "Ваш получатель"
     }
   },
   "home": {

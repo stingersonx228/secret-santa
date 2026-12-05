@@ -20,6 +20,12 @@
     "en": "English"
   },
   "game": {
+    "groupLabel": "Group",
+    "tabDraw": "Draw",
+    "tabGift": "My gift",
+    "tabSanta": "My Santa",
+    "tabProgress": "Progress",
+    "tabReveal": "Reveal",
     "draw": {
       "title": "Draw",
       "lead": "Participants: {count}",
@@ -32,6 +38,11 @@
       "errorGeneric": "Error. Please try again.",
       "notOrganizerTitle": "Organizers only",
       "notOrganizerText": "Only the group organizer can run the draw.",
+      "waitingTitle": "Organizers only",
+      "waitingText": "Wait for the organizer to run the draw.",
+      "smallGroupWarning": "Small group — the result may be less random.",
+      "impossibleTitle": "Draw not possible",
+      "impossibleText": "The following participants have conflicting exclusions: {names}.",
       "alreadyDrawnTitle": "Already drawn",
       "alreadyDrawnText": "This group has already had its draw."
     },
@@ -89,7 +100,9 @@
       "noDrawTitle": "Draw hasn't happened yet",
       "noDrawText": "Reveal will be available after the draw.",
       "noAssignmentTitle": "No giftee assigned",
-      "noAssignmentText": "Wait for the draw to happen."
+      "noAssignmentText": "Wait for the draw to happen.",
+      "yourGiftee": "You are giving to",
+      "gifteeLabel": "Your giftee"
     }
   },
   "home": {

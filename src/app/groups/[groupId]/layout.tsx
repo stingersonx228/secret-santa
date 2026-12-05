@@ -16,8 +16,13 @@ export default async function GroupLayout({
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
-  const { data: groups } = await supabase.rpc("get_my_groups");
+  const [{ data: groups }, { data: unreadRows }] = await Promise.all([
+    supabase.rpc("get_my_groups"),
+    supabase.rpc("get_unread_counts", { p_group_id: groupId }),
+  ]);
+
   const group = groups?.find((g) => g.group_id === groupId);
+  const unread = unreadRows?.[0];
 
   const t = await getTranslations("game");
 
@@ -36,6 +41,7 @@ export default async function GroupLayout({
           status={group.status}
           role={group.my_role}
           hasAssignment={group.has_assignment}
+          unreadChat={unread?.total_unread ?? 0}
         />
       )}
 

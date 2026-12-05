@@ -20,6 +20,12 @@
     "en": "English"
   },
   "game": {
+    "groupLabel": "Топ",
+    "tabDraw": "Жеребе",
+    "tabGift": "Менің сыйлығым",
+    "tabSanta": "Маған сыйлайды",
+    "tabProgress": "Прогрес",
+    "tabReveal": "Ашу",
     "draw": {
       "title": "Жеребе",
       "lead": "Қатысушылар: {count}",
@@ -32,6 +38,11 @@
       "errorGeneric": "Қате. Қайталап көріңіз.",
       "notOrganizerTitle": "Тек ұйымдастырушыға арналған",
       "notOrganizerText": "Жеребені тек топ ұйымдастырушысы тарта алады.",
+      "waitingTitle": "Тек ұйымдастырушыға арналған",
+      "waitingText": "Ұйымдастырушы жеребе тарткенше күтіңіз.",
+      "smallGroupWarning": "Топ кішкентай — нәтиже азырақ кездейсоқ болуы мүмкін.",
+      "impossibleTitle": "Жеребе тарту мүмкін емес",
+      "impossibleText": "Мына қатысушыларда қайшы шектеулер бар: {names}.",
       "alreadyDrawnTitle": "Жеребе тартылды",
       "alreadyDrawnText": "Бұл топта жеребе тартылып қойған."
     },
@@ -89,7 +100,9 @@
       "noDrawTitle": "Жеребе тартылмаған",
       "noDrawText": "Ашу жеребеден кейін қолжетімді болады.",
       "noAssignmentTitle": "Алушы тағайындалмаған",
-      "noAssignmentText": "Жеребені күтіңіз."
+      "noAssignmentText": "Жеребені күтіңіз.",
+      "yourGiftee": "Сыйлайтыным",
+      "gifteeLabel": "Сіздің алушыңыз"
     }
   },
   "home": {

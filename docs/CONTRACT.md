@@ -234,12 +234,13 @@ Bucket `avatars`, публичное чтение, запись только в 
 Ошибки: `NOT_ORGANIZER`, `GROUP_LOCKED`, `VALIDATION_FAILED`, `NOT_FOUND`.
 
 ### 3.4 Жеребьёвка
-**`draw_check(p_group_id)` → `{ participant_count, feasible, small_group_warning }`**
-Кто: организатор. Ничего не сохраняет. `small_group_warning = true` при 3 участниках (анонимность математически невозможна, см. DECISIONS). Для экрана «перед жеребьёвкой». Ошибки: `NOT_ORGANIZER`.
+**`draw_check(p_group_id)` → `[{ participant_count, feasible, small_group_warning, blocked_member_ids }]`**
+Кто: организатор. Ничего не сохраняет. `small_group_warning = true` при 3 участниках (анонимность математически невозможна, см. DECISIONS). `blocked_member_ids`: участники, которым при текущих исключениях не хватает получателя (пусто, если жеребьёвка возможна); экран называет их по именам из `get_group_members`. Ошибки: `NOT_ORGANIZER`.
 
 **`run_draw(p_group_id)` → `{ status: 'drawn', drawn_at, participant_count }`**
 Кто: организатор. Пары **не возвращаются**. Создаёт `assignments` и `chats`, ставит `status = drawn`, кладёт письма «жеребьёвка проведена» всем участникам в очередь. Всё в одной транзакции с блокировкой строки группы.
-Ошибки: `NOT_ORGANIZER`, `DRAW_ALREADY_DONE`, `TOO_FEW_MEMBERS`, `DRAW_IMPOSSIBLE` (ничего не сохранено).
+Ошибки: `NOT_ORGANIZER`, `DRAW_ALREADY_DONE`, `TOO_FEW_MEMBERS` (`details` = число участников), `DRAW_IMPOSSIBLE` (ничего не сохранено; `details` = JSON-массив `member_id`, кому не хватает получателя; `hint` = `remove_exclusions`). Возвращает массив из одной строки, как все табличные RPC.
+Алгоритм: случайная перестановка на криптостойком генераторе с отбраковкой, поэтому все допустимые варианты равновероятны; при очень плотных исключениях запасной путь через паросочетание. Невозможность и список «кому не хватает» по теореме Холла.
 
 Автозапуск: pg_cron раз в 5 минут вызывает ту же логику для групп `open` с `draw_at <= now()` и `draw_failed_at is null`. При невозможности ставит `draw_failed_at` и шлёт организатору письмо один раз.
 
@@ -400,3 +401,4 @@ supabase.channel(`chat:${chatId}`)
 - v1.0 (2026-12-05): принят. Решены Q1–Q3; добавлен демо-вход (5.1) и демо-данные; почта через Brevo SMTP без домена; раздел 10 заполнен по `docs/PLAN-MVP.md`; создан проект Supabase.
 - v1.1 (2026-12-05): M1 на проде: миграции `core_groups` и `demo_seed`, RPC 3.1–3.3, типы в `supabase/database.types.ts`. Пустые `details`/`hint` = `""`. Демо-аккаунты созданы (id `de000000-0000-4000-8000-00000000000N`), группа «Демо: до жеребьёвки» готова, остальные две в M2/M3. Внутренние функции живут в схеме `private` и через API не видны.
 - v1.2 (2026-12-05): демо-вход готов (`POST /api/demo/login`, коды ответов в 5.1). Профиль: `display_name` хранится без пробелов по краям (пустое только до онбординга), `avatar_url` только http(s). Тесты БД: `pnpm test:db` (встроенный Postgres, прод не трогает).
+- v1.3 (2026-12-05): жеребьёвка на проде: `draw_check` (+ `blocked_member_ids`), `run_draw`, автозапуск pg_cron `auto-draw` раз в 5 минут. Письма `draw_done`/`draw_failed` подключатся вместе с очередью писем в M3.

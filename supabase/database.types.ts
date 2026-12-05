@@ -408,6 +408,15 @@ export type Database = {
         }
       }
       delete_group: { Args: { p_group_id: string }; Returns: undefined }
+      draw_check: {
+        Args: { p_group_id: string }
+        Returns: {
+          blocked_member_ids: string[]
+          feasible: boolean
+          participant_count: number
+          small_group_warning: boolean
+        }[]
+      }
       get_group_members: {
         Args: { p_group_id: string }
         Returns: {
@@ -465,6 +474,14 @@ export type Database = {
       remove_member: {
         Args: { p_group_id: string; p_member_id: string }
         Returns: undefined
+      }
+      run_draw: {
+        Args: { p_group_id: string }
+        Returns: {
+          drawn_at: string
+          participant_count: number
+          status: string
+        }[]
       }
       transfer_ownership: {
         Args: { p_group_id: string; p_member_id: string }

@@ -318,7 +318,10 @@
     "addText": "Pick two or more members.",
     "add": "Add set",
     "remove": "Remove",
-    "pickTwo": "Pick at least two members."
+    "pickTwo": "Pick at least two members.",
+    "feasible": "✓ The draw works with these exclusions.",
+    "infeasible": "Pairs can't be formed with these exclusions. Remove one of the sets.",
+    "infeasibleNames": "Pairs can't be formed: no possible giftee for {names}. Remove one of the sets."
   },
   "errors": {
     "NOT_AUTHENTICATED": "Your session expired. Please sign in again.",

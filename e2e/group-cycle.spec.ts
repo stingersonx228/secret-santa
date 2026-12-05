@@ -109,7 +109,9 @@ test("полный цикл формирования группы", async ({ bro
   await aliya.goto(groupUrl);
   await expect(aliya.getByText("Чтобы выйти, сначала передайте роль организатора другому участнику.")).toBeVisible();
   await aliya.getByRole("listitem").filter({ hasText: "Дана" }).getByRole("button", { name: "Сделать организатором" }).click();
-  await expect(aliya.getByRole("link", { name: "Настройки" })).toHaveCount(0);
+  // Ждём ответа сервера: строка Даны показывает новую роль, только потом вкладка «Настройки» пропадает.
+  await expect(aliya.getByRole("listitem").filter({ hasText: "Дана" })).toContainText("организатор", { timeout: 15_000 });
+  await expect(aliya.getByRole("link", { name: "Настройки" })).toHaveCount(0, { timeout: 15_000 });
   await aliya.getByRole("button", { name: "Выйти из группы" }).click();
   await aliya.waitForURL(/\/groups$/);
 

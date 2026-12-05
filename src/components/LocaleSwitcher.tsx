@@ -28,7 +28,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
       role="radiogroup"
       aria-label={t("label")}
       aria-busy={pending || undefined}
-      className={cn("inline-flex rounded-full bg-paper p-1 ring-1 ring-line", className)}
+      className={cn("inline-flex rounded-full bg-night-raised p-1 ring-1 ring-wire", className)}
     >
       {locales.map((locale) => {
         const active = locale === current;
@@ -43,7 +43,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
             onClick={() => choose(locale)}
             className={cn(
               "min-h-10 min-w-12 rounded-full px-3 text-sm font-semibold transition-colors duration-200",
-              active ? "bg-pine text-cream" : "text-muted hover:text-pine",
+              active ? "bg-amber text-amber-ink" : "text-frost hover:text-snow",
               pending && !active && "opacity-60",
             )}
           >

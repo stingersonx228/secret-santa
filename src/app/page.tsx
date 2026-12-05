@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ListIcon, LockIcon, UsersIcon } from "@/components/icons";
+import Link from "next/link";
+import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 
 export default async function HomePage() {
@@ -30,6 +32,10 @@ export default async function HomePage() {
           <div className="relative max-w-2xl pr-8 sm:pr-56">
             <h1 className="text-4xl leading-tight font-extrabold sm:text-5xl">{t("title")}</h1>
             <p className="mt-5 text-lg leading-relaxed text-cream/85">{t("lead")}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/groups" className={buttonClasses("secondary", "lg")}>{t("ctaStart")}</Link>
+              <Link href="/login" className={buttonClasses("ghost", "lg", "text-cream hover:bg-pine-dark")}>{t("ctaDemo")}</Link>
+            </div>
           </div>
         </section>
 

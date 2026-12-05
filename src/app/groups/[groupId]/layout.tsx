@@ -1,0 +1,34 @@
+import { getTranslations } from "next-intl/server";
+import { AppHeader } from "@/components/AppHeader";
+import { GroupNav } from "@/components/groups/GroupNav";
+import { StateMessage } from "@/components/ui/StateMessage";
+import { requireUser } from "@/lib/auth";
+
+export default async function GroupLayout({ children, params }: LayoutProps<"/groups/[groupId]">) {
+  const { groupId } = await params;
+  const { supabase } = await requireUser(`/groups/${groupId}`);
+  const { data: groups } = await supabase.rpc("get_my_groups");
+  const group = groups?.find((g) => g.group_id === groupId);
+  const t = await getTranslations("groups");
+  const te = await getTranslations("errors");
+
+  return (
+    <>
+      <AppHeader />
+      {group ? (
+        <>
+          <div className="mx-auto w-full max-w-3xl px-4 pt-2 sm:px-6">
+            <p className="text-sm text-muted">{group.status === "drawn" ? t("statusDrawn") : t("statusOpen")}</p>
+            <h1 className="text-3xl font-extrabold text-ink">{group.name}</h1>
+          </div>
+          <GroupNav groupId={groupId} status={group.status} role={group.my_role} hasAssignment={group.has_assignment} />
+          <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-6 pb-16 sm:px-6">{children}</main>
+        </>
+      ) : (
+        <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16">
+          <StateMessage tone="error" title={te("NOT_MEMBER")} text={t("notMemberText")} />
+        </main>
+      )}
+    </>
+  );
+}

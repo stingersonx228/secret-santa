@@ -19,6 +19,79 @@
     "kk": "Қазақша",
     "en": "English"
   },
+  "game": {
+    "draw": {
+      "title": "Draw",
+      "lead": "Participants: {count}",
+      "blockedTitle": "Restrictions found",
+      "blockedText": "The following participants have set exclusions:",
+      "smallGroup": "Small group — the result may be less random.",
+      "cta": "Run the draw",
+      "running": "Running…",
+      "errorFeasible": "A draw is not possible with the current restrictions.",
+      "errorGeneric": "Error. Please try again.",
+      "notOrganizerTitle": "Organizers only",
+      "notOrganizerText": "Only the group organizer can run the draw.",
+      "alreadyDrawnTitle": "Already drawn",
+      "alreadyDrawnText": "This group has already had its draw."
+    },
+    "gift": {
+      "title": "My gift",
+      "toLabel": "Giving to",
+      "chatLink": "Message your giftee",
+      "wishlistTitle": "Wish list",
+      "wishlistEmpty": "Your giftee hasn't added anything yet.",
+      "boughtMark": "Mark as bought",
+      "boughtDone": "Gift bought ✓",
+      "noAssignmentTitle": "No giftee assigned yet",
+      "noAssignmentText": "Wait for the draw to happen."
+    },
+    "santa": {
+      "from": "Gift from",
+      "secretSanta": "Secret Santa",
+      "openChat": "Chat with your Santa",
+      "receivedMark": "Mark as received",
+      "receivedDone": "Gift received ✓",
+      "noDrawTitle": "Draw hasn't happened yet",
+      "noDrawText": "Wait for the organizer to run the draw.",
+      "leftTitle": "Your Santa left the group",
+      "leftText": "Contact the organizer."
+    },
+    "chat": {
+      "empty": "No messages yet. Start the conversation!",
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "secretSanta": "Secret Santa",
+      "tooLong": "Message too long (max 2000 characters).",
+      "sendFailed": "Failed to send. Please try again."
+    },
+    "progress": {
+      "title": "Group progress",
+      "lead": "Total participants: {total}",
+      "bought": "of {total} bought their gift",
+      "received": "of {total} received their gift",
+      "complete": "All gifts delivered! 🎉",
+      "forbiddenTitle": "Organizers only",
+      "forbiddenText": "This page is only available to the group organizer.",
+      "noDrawTitle": "Draw hasn't happened yet",
+      "noDrawText": "Progress will appear after the draw.",
+      "noDataTitle": "No data yet"
+    },
+    "reveal": {
+      "title": "Reveal",
+      "hint": "Press the button to find out who your Secret Santa is.",
+      "cta": "Reveal my Santa",
+      "revealing": "Revealing…",
+      "yourSanta": "Your Secret Santa",
+      "knownPairs": "Known pairs",
+      "errorNotYet": "Too early — wait for the organizer to allow reveals.",
+      "errorGeneric": "Error. Please try again.",
+      "noDrawTitle": "Draw hasn't happened yet",
+      "noDrawText": "Reveal will be available after the draw.",
+      "noAssignmentTitle": "No giftee assigned",
+      "noAssignmentText": "Wait for the draw to happen."
+    }
+  },
   "home": {
     "title": "Gifts from the heart. Secrets that stay secret.",
     "lead": "Gather your group, run a fair draw and chat with your giftee anonymously. Only the giver knows who gives to whom.",

@@ -60,4 +60,7 @@ export default async function demoSeed(h) {
   }
   await h.rejects(h.asUser(dana, `select private.drop_member_before_draw(gen_random_uuid(), gen_random_uuid())`), /permission denied/);
   h.log('демо-функции и внутренние функции недоступны клиентам');
+  await h.rejects(h.asUser(dana, 'select public.delete_my_account()'), { message: 'DEMO_ACCOUNT' });
+  h.assert.equal((await h.q('select count(*)::int n from auth.users where id = $1', [dana])).rows[0].n, 1);
+  h.log('демо-героя нельзя удалить через delete_my_account');
 }

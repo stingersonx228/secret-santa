@@ -1,0 +1,634 @@
+// Сгенерировано из проекта Supabase qbqnyujgkdqlrweylwmr (схема public). Руками не править:
+// после каждой миграции полоса A перегенерирует файл.
+
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      assignments: {
+        Row: {
+          bought_at: string | null
+          chat_id: string
+          created_at: string
+          giver_member_id: string
+          group_id: string
+          id: string
+          received_at: string | null
+          receiver_member_id: string
+          revealed_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          bought_at?: string | null
+          chat_id: string
+          created_at?: string
+          giver_member_id: string
+          group_id: string
+          id?: string
+          received_at?: string | null
+          receiver_member_id: string
+          revealed_at?: string | null
+          status?: string
+        }
+        Update: {
+          bought_at?: string | null
+          chat_id?: string
+          created_at?: string
+          giver_member_id?: string
+          group_id?: string
+          id?: string
+          received_at?: string | null
+          receiver_member_id?: string
+          revealed_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignments_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_giver_member_id_fkey"
+            columns: ["giver_member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_receiver_member_id_fkey"
+            columns: ["receiver_member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chats: {
+        Row: {
+          created_at: string
+          group_id: string
+          id: string
+          receiver_member_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          group_id: string
+          id?: string
+          receiver_member_id: string
+        }
+        Update: {
+          created_at?: string
+          group_id?: string
+          id?: string
+          receiver_member_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chats_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chats_receiver_member_id_fkey"
+            columns: ["receiver_member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exclusion_set_members: {
+        Row: {
+          member_id: string
+          set_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          member_id: string
+          set_id: string
+        }
+        Update: {
+          member_id?: string
+          set_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exclusion_set_members_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exclusion_set_members_set_id_fkey"
+            columns: ["set_id"]
+            isOneToOne: false
+            referencedRelation: "exclusion_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exclusion_sets: {
+        Row: {
+          created_at: string
+          group_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          group_id: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          group_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exclusion_sets_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          budget_amount: number
+          budget_currency: string
+          created_at: string
+          draw_at: string
+          draw_failed_at: string | null
+          drawn_at: string | null
+          exchange_at: string
+          id: string
+          invite_code: string
+          name: string
+          owner_id: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          budget_amount: number
+          budget_currency: string
+          created_at?: string
+          draw_at: string
+          draw_failed_at?: string | null
+          drawn_at?: string | null
+          exchange_at: string
+          id?: string
+          invite_code: string
+          name: string
+          owner_id?: string | null
+          status?: string
+        }
+        Update: {
+          budget_amount?: number
+          budget_currency?: string
+          created_at?: string
+          draw_at?: string
+          draw_failed_at?: string | null
+          drawn_at?: string | null
+          exchange_at?: string
+          id?: string
+          invite_code?: string
+          name?: string
+          owner_id?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      members: {
+        Row: {
+          group_id: string
+          id: string
+          joined_at: string
+          left_at: string | null
+          role: string
+          status: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          group_id: string
+          id?: string
+          joined_at?: string
+          left_at?: string | null
+          role?: string
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          group_id?: string
+          id?: string
+          joined_at?: string
+          left_at?: string | null
+          role?: string
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string
+          id: string
+          locale: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          id: string
+          locale?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          locale?: string
+        }
+        Relationships: []
+      }
+      wishlist_items: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          image_url: string | null
+          member_id: string
+          position: number
+          price_text: string | null
+          title: string
+          updated_at: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          member_id: string
+          position?: number
+          price_text?: string | null
+          title: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          member_id?: string
+          position?: number
+          price_text?: string | null
+          title?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_items_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wishlists: {
+        Row: {
+          do_not_gift: string
+          member_id: string
+          sizes: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          do_not_gift?: string
+          member_id: string
+          sizes?: string
+          updated_at?: string
+        }
+        Update: {
+          do_not_gift?: string
+          member_id?: string
+          sizes?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlists_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: true
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      add_exclusion: {
+        Args: { p_group_id: string; p_member_ids: string[] }
+        Returns: string
+      }
+      create_group: {
+        Args: {
+          p_budget_amount: number
+          p_budget_currency: string
+          p_draw_at: string
+          p_exchange_at: string
+          p_name: string
+        }
+        Returns: {
+          budget_amount: number
+          budget_currency: string
+          created_at: string
+          draw_at: string
+          draw_failed_at: string | null
+          drawn_at: string | null
+          exchange_at: string
+          id: string
+          invite_code: string
+          name: string
+          owner_id: string | null
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "groups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      delete_group: { Args: { p_group_id: string }; Returns: undefined }
+      get_group_members: {
+        Args: { p_group_id: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          is_me: boolean
+          member_id: string
+          role: string
+          status: string
+          wishlist_filled: boolean
+        }[]
+      }
+      get_invite_preview: {
+        Args: { p_code: string }
+        Returns: {
+          already_member: boolean
+          group_id: string
+          member_count: number
+          name: string
+          status: string
+        }[]
+      }
+      get_my_groups: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          budget_amount: number
+          budget_currency: string
+          draw_at: string
+          exchange_at: string
+          group_id: string
+          has_assignment: boolean
+          member_count: number
+          my_role: string
+          name: string
+          status: string
+        }[]
+      }
+      get_my_member_id: { Args: { p_group_id: string }; Returns: string }
+      join_group: {
+        Args: { p_code: string }
+        Returns: {
+          already_member: boolean
+          group_id: string
+        }[]
+      }
+      leave_group: { Args: { p_group_id: string }; Returns: undefined }
+      list_exclusions: {
+        Args: { p_group_id: string }
+        Returns: {
+          member_ids: string[]
+          set_id: string
+        }[]
+      }
+      remove_exclusion: { Args: { p_set_id: string }; Returns: undefined }
+      remove_member: {
+        Args: { p_group_id: string; p_member_id: string }
+        Returns: undefined
+      }
+      transfer_ownership: {
+        Args: { p_group_id: string; p_member_id: string }
+        Returns: undefined
+      }
+      update_group: {
+        Args: {
+          p_budget_amount?: number
+          p_budget_currency?: string
+          p_draw_at?: string
+          p_exchange_at?: string
+          p_group_id: string
+          p_name?: string
+        }
+        Returns: {
+          budget_amount: number
+          budget_currency: string
+          created_at: string
+          draw_at: string
+          draw_failed_at: string | null
+          drawn_at: string | null
+          exchange_at: string
+          id: string
+          invite_code: string
+          name: string
+          owner_id: string | null
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "groups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

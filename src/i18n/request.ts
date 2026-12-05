@@ -12,6 +12,8 @@ export default getRequestConfig(async () => {
   const locale = await resolveLocale();
   return {
     locale,
+    // Даты групп показываем по Алматы: сервер на Vercel живёт в UTC.
+    timeZone: "Asia/Almaty",
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

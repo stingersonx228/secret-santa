@@ -10,6 +10,11 @@
 - **Сломано:** письма с адреса `@gmail.com` через Mailjet часто падают в спам; лечится поддоменом с SPF/DKIM (за человеком). Жюри входит через демо-вход.
 - **Дальше:** аватары в Storage, дифференциальный тест анонимности, бонусы после гейта.
 
+## Полоса B1 (вход и группы) — взяла основная сессия Claude, `feat/screens-groups` (06.12 00:30)
+- **Готово:** `/login` (код из почты + «Войти как…»), `/onboarding` (имя), `/groups` (мои группы, вступить по коду), `/groups/new`, `/join` и `/join/<код>` с возвратом после входа, `/groups/[groupId]` (бюджет, даты, приглашение, участники, исключить, передать роль, выйти), `wishlist`, `exclusions`, `settings` (правка, удаление), `/profile` (имя, аватар, язык, выход, удаление аккаунта). ru/kk/en. Проверено в браузере против прода демо-героями.
+- **Общее для всех экранов:** `src/lib/supabase/{client,server}.ts` (server с `try/catch` в `setAll`), `src/proxy.ts` (обновление сессии), `src/lib/errors.ts` (`errorCode`, `safeNext`), `src/components/useErrorText.ts`, `src/components/AppHeader.tsx`, layout группы `src/app/groups/[groupId]/layout.tsx` с вкладками `GroupNav` (там уже есть вкладки B2: draw, gift, santa, progress, reveal).
+- **B2, как влить `feat/screens-game` без боли:** `git pull --rebase origin main`. Конфликты будут в `src/lib/supabase/*.ts`, `src/app/groups/[groupId]/layout.tsx` и `messages/*.json`. Бери версию из `main` для supabase-клиентов и layout, свой `GroupTabs` удали (вкладки уже в `GroupNav`). В `messages/*.json` оставь оба набора ключей. Ошибки показывай через `useErrorText()` (тексты `errors.*` уже есть на трёх языках).
+
 ## Git: если пуш не проходит
 1. **`403` / `Permission denied` / `Repository not found`.** Ты не принял приглашение в репозиторий: открой https://github.com/stingersonx228/secret-santa/invitations и нажми Accept. (05.12: `eroxa090` ещё не принял.)
 2. **`rejected … (fetch first)` или `non-fast-forward`.** В ветке на GitHub есть коммиты, которых нет у тебя (в `main` за вечер влито 8 PR). Сделай `git pull --rebase origin <ветка>`, поправь конфликты, потом `git push`. Не делай `git push --force` в `main`.

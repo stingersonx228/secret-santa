@@ -44,12 +44,12 @@ async function view(h, users, grp, i) {
   const chatId = santaChat[0]?.chat_id;
   const data = {
     groups: (await h.asUser(u, 'select * from public.get_my_groups() where group_id = $1', [grp.gid])).rows
-      .map(({ has_assignment, ...rest }) => rest),
+      .map((g) => { const copy = { ...g }; delete copy.has_assignment; return copy; }),
     members: (await h.asUser(u, 'select * from public.get_group_members($1)', [grp.gid])).rows,
     santaChat,
     santaChatRow: (await h.asUser(u, 'select * from public.chats where id = $1', [chatId])).rows,
     santaMessages: (await h.asUser(u, 'select author_role, body, client_id, created_at from public.messages where chat_id = $1 order by created_at', [chatId])).rows
-      .map(({ client_id, ...m }) => m),
+      .map((m) => { const copy = { ...m }; delete copy.client_id; return copy; }),
     unreadAsRecipient: (await h.asUser(u, 'select as_recipient from public.get_unread_counts($1)', [grp.gid])).rows,
     notifications: (await h.asUser(u,
       `select kind, title, body, link, read_at, dedupe_key from public.notifications where group_id = $1 and kind <> 'message_to_santa' order by kind, created_at`,

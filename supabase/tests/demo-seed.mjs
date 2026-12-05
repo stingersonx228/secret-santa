@@ -6,8 +6,9 @@ export default async function demoSeed(h) {
 
   await h.q('select private.seed_demo_data()');
   await h.q('select private.seed_demo_data()');
-  const groups = (await h.q(`select id, status from public.groups where name like 'Демо:%'`)).rows;
+  const groups = (await h.q(`select id, status from public.groups where name = 'Демо: до жеребьёвки'`)).rows;
   h.assert.equal(groups.length, 1, 'seed is not idempotent');
+  h.assert.equal((await h.q(`select count(*)::int n from public.groups where name like 'Демо:%'`)).rows[0].n, 3);
 
   const aliya = heroes.find((x) => x.hero === 'aliya').user_id;
   const dana = heroes.find((x) => x.hero === 'dana').user_id;
@@ -27,9 +28,32 @@ export default async function demoSeed(h) {
   await h.asUser(timur, "update public.profiles set display_name = 'Хулиган' where id = $1", [timur]);
   await h.q('select private.seed_demo_data()');
   const after = (await h.q('select name from public.groups')).rows.map((r) => r.name);
-  h.assert.deepEqual(after, ['Демо: до жеребьёвки'], 'reseed left stale demo groups');
+  h.assert.deepEqual(after.sort(), ['Демо: до жеребьёвки', 'Демо: после жеребьёвки', 'Демо: раскрытие'].sort(), 'reseed left stale demo groups');
   h.assert.equal((await h.q('select display_name from public.profiles where id = $1', [timur])).rows[0].display_name, 'Тимур');
   h.log('демо: группа до жеребьёвки, 6 участников, 4 вишлиста, 1 исключение, повтор без дублей');
+
+  // После жеребьёвки: 6 пар, в каждом чате переписка, каждый видит только свою пару.
+  const drawn = (await h.q(`select id from public.groups where name = 'Демо: после жеребьёвки'`)).rows[0].id;
+  const stats = (await h.q(`select (select count(*)::int from public.assignments where group_id = $1) pairs,
+    (select count(*)::int from public.messages m join public.chats c on c.id = m.chat_id where c.group_id = $1) msgs,
+    (select status from public.groups where id = $1) status`, [drawn])).rows[0];
+  h.assert.deepEqual(stats, { pairs: 6, msgs: 12, status: 'drawn' });
+  for (const x of heroes) {
+    const mine = (await h.asUser(x.user_id, 'select * from public.get_my_assignment($1)', [drawn])).rows;
+    h.assert.equal(mine.length, 1);
+    const chat = (await h.asUser(x.user_id, 'select * from public.get_santa_chat($1)', [drawn])).rows;
+    h.assert.equal(chat.length, 1);
+    const seen = (await h.asUser(x.user_id, 'select count(*)::int n from public.assignments where group_id = $1', [drawn])).rows[0].n;
+    h.assert.equal(seen, 1);
+  }
+  // Раскрытие: 3 раскрытые пары видят все, свою нераскрытую видит только даритель.
+  const rev = (await h.q(`select id from public.groups where name = 'Демо: раскрытие'`)).rows[0].id;
+  h.assert.equal((await h.q('select count(*)::int n from public.assignments where group_id = $1 and revealed_at is not null', [rev])).rows[0].n, 3);
+  for (const x of heroes) {
+    const visible = (await h.asUser(x.user_id, 'select revealed_at is not null r from public.assignments where group_id = $1', [rev])).rows;
+    h.assert.ok(visible.filter((v) => v.r).length === 3 && visible.length <= 4, 'reveal visibility');
+  }
+  h.log('демо: «после жеребьёвки» (6 пар, 12 сообщений) и «раскрытие» (3 из 6 видны всем)');
 
   for (const fn of ['private.seed_demo_data()', "private.seed_demo_users('x')", 'private.demo_heroes()']) {
     await h.rejects(h.asUser(dana, `select ${fn}`), /permission denied/);

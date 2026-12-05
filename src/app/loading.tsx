@@ -4,7 +4,7 @@ import { Spinner } from "@/components/ui/Spinner";
 export default async function Loading() {
   const t = await getTranslations("common");
   return (
-    <main className="flex flex-1 items-center justify-center py-24 text-pine">
+    <main className="flex flex-1 items-center justify-center py-24 text-amber">
       <Spinner className="[&>span]:size-8" label={t("loading")} />
     </main>
   );

@@ -6,10 +6,10 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-pine text-cream shadow-card hover:bg-pine-dark active:translate-y-px",
-  secondary: "bg-paper text-pine ring-1 ring-inset ring-line-strong hover:bg-pine-soft",
-  ghost: "text-pine hover:bg-pine-soft",
-  danger: "bg-berry text-cream shadow-card hover:bg-berry-dark active:translate-y-px",
+  primary: "bg-amber text-amber-ink shadow-glow hover:bg-glow active:translate-y-px",
+  secondary: "bg-night-raised text-snow ring-1 ring-inset ring-wire-strong hover:bg-night-high",
+  ghost: "text-snow hover:bg-night-high",
+  danger: "bg-coral text-amber-ink hover:brightness-110 active:translate-y-px",
 };
 
 const sizes: Record<Size, string> = {

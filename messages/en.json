@@ -30,7 +30,13 @@
     "step3Title": "Draw",
     "step3Text": "The server assigns the pairs. Not even the organizer can see them.",
     "ctaStart": "Get started",
-    "ctaDemo": "Try as a demo player"
+    "ctaDemo": "Try as a demo player",
+    "tagline": "An anonymous gift exchange where the secret stays secret.",
+    "play": "Play",
+    "playHint": "Join with a link or a code",
+    "gather": "Gather a team",
+    "gatherHint": "Create a group and invite friends",
+    "promise": "Only the giver knows who gives to whom. Not even the organizer sees the pairs."
   },
   "nav": {
     "groups": "My groups",

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { GroupGarland } from "@/components/groups/GroupGarland";
 import { InviteShare } from "@/components/groups/InviteShare";
 import { LeaveGroup } from "@/components/groups/LeaveGroup";
 import { MemberActions } from "@/components/groups/MemberActions";
@@ -30,6 +31,8 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
 
   return (
     <>
+      <GroupGarland members={members} drawn={!open} />
+
       <Card className="grid gap-4 sm:grid-cols-3">
         <div><p className="text-sm text-muted">{t("budget")}</p><p className="text-lg font-bold text-ink">{money}</p></div>
         <div><p className="text-sm text-muted">{t("drawAt")}</p><p className="text-lg font-bold text-ink">{when(group.draw_at)}</p></div>
@@ -60,10 +63,10 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
 
       <Card className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-bold text-ink">{t("membersTitle", { count: active.length })}</h2>
+          <h2 id="members-title" className="text-xl font-bold text-ink">{t("membersTitle", { count: active.length })}</h2>
           <p className="text-sm text-muted">{t("wishlistsFilled", { filled, total: active.length })}</p>
         </div>
-        <ul className="flex flex-col divide-y divide-line">
+        <ul aria-labelledby="members-title" className="flex flex-col divide-y divide-line">
           {members.map((m) => (
             <li key={m.member_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="flex items-center gap-3">

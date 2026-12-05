@@ -136,7 +136,14 @@
     "confirmTransfer": "Make {name} the organizer? You'll become a regular member.",
     "leave": "Leave group",
     "confirmLeave": "Leave the group? Your wishlist will be deleted.",
-    "organizerLeaveHint": "To leave, first make another member the organizer."
+    "organizerLeaveHint": "To leave, first make another member the organizer.",
+    "garlandTitle": "Group garland",
+    "garlandCount": "{lit} of {total} lit",
+    "garlandLabel": "Group garland: {lit} of {total} lit",
+    "garlandHint": "A bulb lights up when a member fills in their wishlist.",
+    "garlandDrawn": "Pairs are drawn, the whole garland is lit.",
+    "bulbFilled": "{name}: wishlist ready",
+    "bulbEmpty": "{name}: no wishlist yet"
   },
   "groupForm": {
     "titleNew": "New group",

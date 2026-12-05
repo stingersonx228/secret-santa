@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
+import { WoodTitle } from "@/components/WoodTitle";
 import { JoinByCode } from "@/components/groups/JoinByCode";
 import { GiftIcon } from "@/components/icons";
 import { buttonClasses } from "@/components/ui/Button";
@@ -23,9 +24,9 @@ export default async function GroupsPage() {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-2 pb-16 sm:px-6">
+      <main className="app-rise mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-4 pb-16 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-extrabold text-ink">{t("title")}</h1>
+          <WoodTitle>{t("title")}</WoodTitle>
           <Link href="/groups/new" className={buttonClasses("primary")}>{t("create")}</Link>
         </div>
 

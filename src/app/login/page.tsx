@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
+import { WoodTitle } from "@/components/WoodTitle";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { safeNext } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
@@ -20,10 +21,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 pt-4 pb-16">
+      <main className="app-rise mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 pt-4 pb-16">
         <div>
-          <h1 className="text-3xl font-extrabold text-ink">{t("title")}</h1>
-          <p className="mt-2 text-muted">{t("lead")}</p>
+          <WoodTitle>{t("title")}</WoodTitle>
+          <p className="mt-4 text-muted">{t("lead")}</p>
         </div>
         <LoginForm next={next} />
       </main>

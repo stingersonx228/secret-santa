@@ -40,7 +40,7 @@ export default async function JoinCodePage({ params }: PageProps<"/join/[code]">
   return (
     <>
       <AppHeader />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 pt-2 pb-16">
+      <main className="app-rise mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 pt-4 pb-16">
         <Card>{body}</Card>
       </main>
     </>

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
 import { GroupNav } from "@/components/groups/GroupNav";
+import { WoodTitle } from "@/components/WoodTitle";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { requireUser } from "@/lib/auth";
 
@@ -17,12 +18,11 @@ export default async function GroupLayout({ children, params }: LayoutProps<"/gr
       <AppHeader />
       {group ? (
         <>
-          <div className="mx-auto w-full max-w-3xl px-4 pt-2 sm:px-6">
-            <p className="text-sm text-muted">{group.status === "drawn" ? t("statusDrawn") : t("statusOpen")}</p>
-            <h1 className="text-3xl font-extrabold text-ink">{group.name}</h1>
+          <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-2 sm:px-6">
+            <WoodTitle kicker={group.status === "drawn" ? t("statusDrawn") : t("statusOpen")}>{group.name}</WoodTitle>
           </div>
           <GroupNav groupId={groupId} status={group.status} role={group.my_role} hasAssignment={group.has_assignment} />
-          <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-6 pb-16 sm:px-6">{children}</main>
+          <main className="app-rise mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-6 pb-16 sm:px-6">{children}</main>
         </>
       ) : (
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16">

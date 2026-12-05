@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
+import { AppBackdrop } from "./AppBackdrop";
 import { GiftIcon } from "./icons";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 
@@ -11,6 +12,8 @@ export async function AppHeader() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   return (
+    <>
+    <AppBackdrop />
     <header className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
       <Link href={user ? "/groups" : "/"} className="flex min-h-12 items-center gap-2 text-snow">
         <span className="grid size-10 place-items-center rounded-full bg-night-high text-amber">
@@ -30,5 +33,6 @@ export async function AppHeader() {
         <LocaleSwitcher className="ml-1" />
       </nav>
     </header>
+    </>
   );
 }

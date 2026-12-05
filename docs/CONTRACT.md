@@ -313,6 +313,13 @@ supabase.channel(`chat:${chatId}`)
 
 ---
 
+
+### 4.1 Как устроено (v1.6)
+- **Одна таблица `notifications`** — лента в приложении и очередь писем. Клиент читает свою ленту напрямую: `from('notifications').select('id, kind, title, body, link, created_at, read_at').order('created_at', { ascending: false }).limit(30)` (RLS: только свои). Непрочитанное: `read_at is null`. Прочитать: `rpc('mark_notifications_read', { p_ids })`, без `p_ids` — все. `title`/`body` уже на языке пользователя (`profiles.locale`), `link` — путь `/groups/<id>`.
+- **События (триггеры в БД):** `draw_done` всем участникам; `draw_failed` организатору один раз; `message_to_recipient` / `message_to_santa` второй стороне без текста, не чаще раза в 15 минут, пока прошлое не прочитано; `recipient_left` или `new_recipient` дарителю вышедшего (Q1); `exchange_soon_3d` / `exchange_soon_1d` раз в день не раньше 08:00 по Алматы.
+- **Письма:** pg_cron раз в минуту отправляет неотправленное за последние сутки через Brevo API (`pg_net`). Ключ в Supabase Vault: `brevo_api_key`, адрес отправителя `brevo_sender_email` (подтверждённый в Brevo), опционально `site_url`. Без ключа писем нет, лента работает. На `@demo.santa.test` письма не шлются.
+- **Коды входа (OTP)** идут не через эту очередь, а через SMTP Brevo в настройках Supabase Auth.
+- Анонимность: в уведомлениях получателя нет id дарителя (тест в `supabase/tests/notifications.mjs`).
 ## 5. Вход
 
 - Email OTP (6 цифр) через `supabase.auth.signInWithOtp({ email })` → `supabase.auth.verifyOtp({ email, token, type: 'email' })`. В шаблоне письма `{{ .Token }}`. Magic link не используем как основной: он ломается при открытии на другом устройстве и от предзагрузки ссылок почтовыми сканерами.
@@ -404,3 +411,4 @@ supabase.channel(`chat:${chatId}`)
 - v1.3 (2026-12-05): жеребьёвка на проде: `draw_check` (+ `blocked_member_ids`), `run_draw`, автозапуск pg_cron `auto-draw` раз в 5 минут. Письма `draw_done`/`draw_failed` подключатся вместе с очередью писем в M3.
 - v1.4 (2026-12-05): на проде RPC 3.5–3.7 (пара, статусы, прогресс, чат, непрочитанное), таблицы `messages` и `chat_reads`, Realtime только `messages` (проверено вживую: получатель получает строку из 6 полей без id дарителя, посторонние ничего). Все три демо-группы готовы. `get_my_assignment` отдаёт поля получателя плоско.
 - v1.5 (2026-12-05): на проде `reveal_my_pair`, `get_reveals` (плоские поля), `delete_my_account` (RPC вместо Edge Function, Q1 реализован). Проверено вживую: организатору `OWNER_MUST_TRANSFER`, после удаления войти нельзя, профиль удалён.
+- v1.6 (2026-12-05): уведомления на проде: таблица `notifications` (лента + очередь писем), триггеры событий, напоминания, отправка через Brevo API из pg_cron; `mark_notifications_read`. Ждёт ключ Brevo в Vault.

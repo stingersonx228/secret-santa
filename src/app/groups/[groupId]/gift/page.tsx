@@ -50,7 +50,7 @@ export default async function GiftPage({ params }: { params: Promise<{ groupId: 
             </div>
           )}
           <div>
-            <p className="text-xs text-muted uppercase tracking-wide">{t("gift.gifting")}</p>
+            <p className="text-xs text-muted uppercase tracking-wide">{t("gift.toLabel")}</p>
             <p className="font-display text-xl font-bold">{assignment.receiver_display_name}</p>
           </div>
         </div>
@@ -61,13 +61,15 @@ export default async function GiftPage({ params }: { params: Promise<{ groupId: 
           href={`/groups/${groupId}/chat/${assignment.chat_id}`}
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-(--radius-control) border border-line py-2.5 text-sm font-semibold text-pine hover:bg-pine-soft transition-colors"
         >
-          💬 {t("gift.openChat")}
+          💬 {t("gift.chatLink")}
         </Link>
       </Card>
 
-      {(items && items.length > 0) && (
-        <Card className="p-6">
-          <h2 className="font-display text-lg font-bold mb-3">{t("gift.wishlistTitle")}</h2>
+      <Card className="p-6">
+        <h2 className="font-display text-lg font-bold mb-3">{t("gift.wishlistTitle")}</h2>
+        {!items || items.length === 0 ? (
+          <p className="text-sm text-muted">{t("gift.wishlistEmpty")}</p>
+        ) : (
           <ul className="space-y-3">
             {items.map((item) => (
               <li key={item.id} className="border-b border-line pb-3 last:border-0 last:pb-0">
@@ -81,25 +83,25 @@ export default async function GiftPage({ params }: { params: Promise<{ groupId: 
                     rel="noopener noreferrer"
                     className="text-xs text-pine underline mt-1 inline-block"
                   >
-                    {t("gift.link")} ↗
+                    {t("gift.itemLink")} ↗
                   </a>
                 )}
               </li>
             ))}
           </ul>
-        </Card>
-      )}
+        )}
+      </Card>
 
       {wishlist?.do_not_gift && (
         <Card className="p-5">
-          <p className="text-xs text-muted uppercase tracking-wide mb-1">{t("gift.doNotGift")}</p>
+          <p className="text-xs text-muted uppercase tracking-wide mb-1">{t("gift.doNotGiftLabel")}</p>
           <p className="text-sm">{wishlist.do_not_gift}</p>
         </Card>
       )}
 
       {wishlist?.sizes && (
         <Card className="p-5">
-          <p className="text-xs text-muted uppercase tracking-wide mb-1">{t("gift.sizes")}</p>
+          <p className="text-xs text-muted uppercase tracking-wide mb-1">{t("gift.sizesLabel")}</p>
           <p className="text-sm">{wishlist.sizes}</p>
         </Card>
       )}

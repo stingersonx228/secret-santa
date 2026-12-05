@@ -120,32 +120,40 @@ export function ChatPanel({ chatId, groupId, myRole, initialMessages }: Props) {
         <div ref={bottomRef} />
       </div>
 
-      {error && (
-        <p className="text-xs text-berry text-center py-1">{error}</p>
-      )}
-
-      <form onSubmit={send} className="flex gap-2 pt-2 border-t border-line">
-        <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(e as never); }
-          }}
-          placeholder={t("chat.placeholder")}
-          rows={1}
-          maxLength={2000}
-          className="flex-1 resize-none rounded-(--radius-control) border border-line bg-paper px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pine/40"
-          aria-label={t("chat.placeholder")}
-        />
-        <button
-          type="submit"
-          disabled={!body.trim() || sending}
-          className="rounded-(--radius-control) bg-pine px-4 text-cream disabled:opacity-40 hover:bg-pine-dark transition-colors"
-          aria-label={t("chat.send")}
-        >
-          ➤
-        </button>
-      </form>
+      <div className="pt-2 border-t border-line space-y-1">
+        {error && (
+          <p className="text-xs text-berry text-center">{error}</p>
+        )}
+        <form onSubmit={send} className="flex gap-2">
+          <div className="flex-1 relative">
+            <textarea
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(e as never); }
+              }}
+              placeholder={t("chat.placeholder")}
+              rows={1}
+              maxLength={2000}
+              className="w-full resize-none rounded-(--radius-control) border border-line bg-paper px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pine/40"
+              aria-label={t("chat.placeholder")}
+            />
+            {body.length > 1800 && (
+              <span className={`absolute right-2 bottom-2 text-[10px] ${body.length >= 2000 ? "text-berry" : "text-muted"}`}>
+                {2000 - body.length}
+              </span>
+            )}
+          </div>
+          <button
+            type="submit"
+            disabled={!body.trim() || sending}
+            className="rounded-(--radius-control) bg-pine px-4 text-cream disabled:opacity-40 hover:bg-pine-dark transition-colors"
+            aria-label={t("chat.send")}
+          >
+            ➤
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

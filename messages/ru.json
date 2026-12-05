@@ -55,7 +55,10 @@
       "boughtMark": "Отметить как купленный",
       "boughtDone": "Подарок куплен ✓",
       "noAssignmentTitle": "Вам ещё не назначен получатель",
-      "noAssignmentText": "Дождитесь жеребьёвки."
+      "noAssignmentText": "Дождитесь жеребьёвки.",
+      "itemLink": "Смотреть",
+      "doNotGiftLabel": "Пожалуйста, не дарите",
+      "sizesLabel": "Размеры"
     },
     "santa": {
       "from": "Дарит вам",

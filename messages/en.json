@@ -55,7 +55,10 @@
       "boughtMark": "Mark as bought",
       "boughtDone": "Gift bought ✓",
       "noAssignmentTitle": "No giftee assigned yet",
-      "noAssignmentText": "Wait for the draw to happen."
+      "noAssignmentText": "Wait for the draw to happen.",
+      "itemLink": "View link",
+      "doNotGiftLabel": "Please don't give",
+      "sizesLabel": "Sizes"
     },
     "santa": {
       "from": "Gift from",

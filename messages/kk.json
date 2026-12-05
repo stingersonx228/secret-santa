@@ -55,7 +55,10 @@
       "boughtMark": "Сатып алынды деп белгілеу",
       "boughtDone": "Сыйлық сатып алынды ✓",
       "noAssignmentTitle": "Сізге алушы тағайындалмаған",
-      "noAssignmentText": "Жеребені күтіңіз."
+      "noAssignmentText": "Жеребені күтіңіз.",
+      "itemLink": "Қарау",
+      "doNotGiftLabel": "Сыйламаңыз",
+      "sizesLabel": "Өлшемдер"
     },
     "santa": {
       "from": "Сізге сыйлайды",

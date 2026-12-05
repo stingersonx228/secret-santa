@@ -4,12 +4,17 @@
 
 > 2026-12-04: смена полос. Черновик контракта написан этой сессией, но полоса A (бэкенд, `supabase/`, `docs/CONTRACT.md`) теперь у второй сессии. Эта сессия — полоса B (фронт + идеи для 3 фич).
 
-## Полоса A (бэкенд) — вторая сессия
-- **Готово:** черновик `docs/CONTRACT.md` v0.1, `docs/DECISIONS.md`.
-- **В работе:** ожидание согласования контракта полосой B; ядро жеребьёвки как чистая функция + тесты SPEC 3.4.
-- **Сломано:** —
-- **Блокеры:** нет `CLAUDE.md`; нет SMTP; не созданы проекты Supabase; нет Docker.
-- **Дальше:** после согласования — миграции, RLS, сиды на 6 аккаунтов, тесты прав.
+## Полоса A (бэкенд) — основная сессия Claude, `feat/backend` (обновлено 05.12 23:50)
+- **Готово и на проде** (Supabase `qbqnyujgkdqlrweylwmr`, всё в `main`): схема и RLS; RPC групп, вишлиста, исключений; жеребьёвка (равномерная, исключения, понятная ошибка, автозапуск pg_cron); пара, статусы, прогресс; анонимный чат + Realtime; раскрытие; `delete_my_account`; уведомления (лента `notifications` + письма через Mailjet); демо-вход `POST /api/demo/login` и три демо-группы. Контракт `docs/CONTRACT.md` v1.7, типы `supabase/database.types.ts`.
+- **Проверки:** `pnpm test:db` (6 сценариев на встроенном Postgres: права, анонимность, жеребьёвка, чат, удаление, уведомления).
+- **Сломано:** письма с адреса `@gmail.com` через Mailjet часто падают в спам; лечится поддоменом с SPF/DKIM (за человеком). Жюри входит через демо-вход.
+- **Дальше:** аватары в Storage, дифференциальный тест анонимности, бонусы после гейта.
+
+## Git: если пуш не проходит
+1. **`403` / `Permission denied` / `Repository not found`.** Ты не принял приглашение в репозиторий: открой https://github.com/stingersonx228/secret-santa/invitations и нажми Accept. (05.12: `eroxa090` ещё не принял.)
+2. **`rejected … (fetch first)` или `non-fast-forward`.** В ветке на GitHub есть коммиты, которых нет у тебя (в `main` за вечер влито 8 PR). Сделай `git pull --rebase origin <ветка>`, поправь конфликты, потом `git push`. Не делай `git push --force` в `main`.
+3. **`Support for password authentication was removed`.** Пароль GitHub для git не работает: войди через `gh auth login` или создай токен (Settings → Developer settings → Personal access tokens) и используй его вместо пароля.
+4. **Не пушь прямо в `main`.** Своя ветка (`feat/screens-groups`, `feat/screens-game`, `feat/shell`) → PR → слияние. `main` = прод, каждый пуш туда сразу деплоится на Vercel.
 
 ## Полоса B (фронтенд) — эта сессия
 - **Готово:** репозиторий; каркас Next.js 16.5 (App Router, TS strict, Tailwind 4, ESLint); Vitest + Playwright (mobile + desktop) со smoke-тестами; `.env.example`; Vercel подключён к GitHub, push в `main` = прод-деплой.

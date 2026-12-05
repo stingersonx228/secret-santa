@@ -20,14 +20,11 @@
     "en": "English"
   },
   "home": {
-    "title": "Gifts from the heart. Secrets that stay secret.",
-    "lead": "Gather your group, run a fair draw and chat with your giftee anonymously. Only the giver knows who gives to whom.",
-    "stepsTitle": "How it works",
-    "step1Title": "Group",
-    "step1Text": "Create a group and invite friends with a link or a code.",
-    "step2Title": "Wishlist",
-    "step2Text": "Share what you want, what to avoid and how much you like surprises.",
-    "step3Title": "Draw",
-    "step3Text": "The server assigns the pairs. Not even the organizer can see them."
+    "tagline": "An anonymous gift exchange where the secret stays secret.",
+    "play": "Play",
+    "playHint": "Join with a link or a code",
+    "gather": "Gather a team",
+    "gatherHint": "Create a group and invite friends",
+    "promise": "Only the giver knows who gives to whom. Not even the organizer sees the pairs."
   }
 }

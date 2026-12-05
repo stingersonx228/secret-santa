@@ -471,6 +471,10 @@ export type Database = {
         }
       }
       delete_group: { Args: { p_group_id: string }; Returns: undefined }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       draw_check: {
         Args: { p_group_id: string }
         Returns: {
@@ -540,6 +544,18 @@ export type Database = {
         }[]
       }
       get_my_member_id: { Args: { p_group_id: string }; Returns: string }
+      get_reveals: {
+        Args: { p_group_id: string }
+        Returns: {
+          giver_avatar_url: string
+          giver_display_name: string
+          giver_member_id: string
+          receiver_avatar_url: string
+          receiver_display_name: string
+          receiver_member_id: string
+          revealed_at: string
+        }[]
+      }
       get_santa_chat: {
         Args: { p_group_id: string }
         Returns: {
@@ -576,6 +592,7 @@ export type Database = {
         Args: { p_group_id: string; p_member_id: string }
         Returns: undefined
       }
+      reveal_my_pair: { Args: { p_group_id: string }; Returns: undefined }
       run_draw: {
         Args: { p_group_id: string }
         Returns: {

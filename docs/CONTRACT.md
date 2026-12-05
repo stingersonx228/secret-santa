@@ -278,16 +278,16 @@ supabase.channel(`chat:${chatId}`)
 
 ### 3.8 Раскрытие (SPEC 3.10)
 **`reveal_my_pair(p_group_id)` → void** — даритель активной пары, только при `now() >= exchange_at`. Необратимо. Ошибки: `NO_ASSIGNMENT`, `REVEAL_NOT_YET`, `ALREADY_REVEALED`.
-**`get_reveals(p_group_id)` → `[{ giver: {member_id, display_name, avatar_url}, receiver: {…}, revealed_at }]`** — участник; только раскрытые пары. Для экрана раскрытия фронт перезапрашивает раз в 5 секунд (assignments в Realtime не публикуем намеренно).
+**`get_reveals(p_group_id)` → `[{ giver_member_id, giver_display_name, giver_avatar_url, receiver_member_id, receiver_display_name, receiver_avatar_url, revealed_at }]`** (плоские поля; у вышедших имя и аватар `null`) — участник; только раскрытые пары. Для экрана раскрытия фронт перезапрашивает раз в 5 секунд (assignments в Realtime не публикуем намеренно).
 
 ### 3.9 Аккаунт
-**Edge Function `delete-account`** (POST, с JWT пользователя): `supabase.functions.invoke('delete-account')`.
-Ответ: `{ ok: true }` или ошибка `OWNER_MUST_TRANSFER` с `group_ids`.
+**RPC `delete_my_account()` → void**: `supabase.rpc('delete_my_account')`, затем `supabase.auth.signOut()`. Edge Function не нужна: функцию исполняет владелец БД, `service_role` не используется.
+Ошибка `OWNER_MUST_TRANSFER`, `details` = JSON-массив `group_id`.
 Логика (SPEC 3.9):
 - организатор хотя бы одной группы → отказ `OWNER_MUST_TRANSFER`; фронт показывает выбор «передать группу» (`transfer_ownership`) или «удалить группу» (`delete_group`);
 - группы до жеребьёвки: участник удаляется, его исключения снимаются;
-- группы после жеребьёвки: `members.status = left`, `user_id = null`; пара, где он получатель, закрывается, его даритель получает письмо «Ваш получатель покинул группу»; вишлист и чаты с его участием удаляются; **пара, где он даритель: см. открытый вопрос Q1**;
-- удаляются аватар в Storage, профиль, `auth.users`.
+- группы после жеребьёвки: `members.status = left`, `user_id = null`; пара, где он получатель, удаляется вместе с чатом (письмо дарителю «Ваш получатель покинул группу» придёт с очередью писем); вишлист удаляется; пара, где он даритель, по Q1: его даритель начинает дарить его получателю в новом чате, а если нельзя (тот же человек или исключение), пара закрывается, сообщения ушедшего удаляются, получатель видит `santa_left = true`;
+- удаляются профиль и `auth.users` (аватары в Storage подключатся вместе с bucket `avatars`).
 
 ### 3.10 Бонус 2 (позже, не в MVP)
 **Edge Function `unfurl-url`** `{ url }` → `{ title?, image_url?, price_text? }`. Защита от SSRF (запрет приватных адресов и редиректов на них), таймаут 5 с, лимит размера ответа. Контракт уточним, когда дойдём.
@@ -392,7 +392,7 @@ supabase.channel(`chat:${chatId}`)
 | Чат | B2 | `messages`, `send_message`, `mark_chat_read`, `get_unread_counts`, Realtime |
 | Прогресс | B2 | `get_group_progress` |
 | Раскрытие | B2 | `reveal_my_pair`, `get_reveals` |
-| Профиль, удаление | B2 | `profiles`, Storage `avatars`, Edge Function `delete-account` |
+| Профиль, удаление | B1 | `profiles`, `delete_my_account` |
 
 ---
 
@@ -403,3 +403,4 @@ supabase.channel(`chat:${chatId}`)
 - v1.2 (2026-12-05): демо-вход готов (`POST /api/demo/login`, коды ответов в 5.1). Профиль: `display_name` хранится без пробелов по краям (пустое только до онбординга), `avatar_url` только http(s). Тесты БД: `pnpm test:db` (встроенный Postgres, прод не трогает).
 - v1.3 (2026-12-05): жеребьёвка на проде: `draw_check` (+ `blocked_member_ids`), `run_draw`, автозапуск pg_cron `auto-draw` раз в 5 минут. Письма `draw_done`/`draw_failed` подключатся вместе с очередью писем в M3.
 - v1.4 (2026-12-05): на проде RPC 3.5–3.7 (пара, статусы, прогресс, чат, непрочитанное), таблицы `messages` и `chat_reads`, Realtime только `messages` (проверено вживую: получатель получает строку из 6 полей без id дарителя, посторонние ничего). Все три демо-группы готовы. `get_my_assignment` отдаёт поля получателя плоско.
+- v1.5 (2026-12-05): на проде `reveal_my_pair`, `get_reveals` (плоские поля), `delete_my_account` (RPC вместо Edge Function, Q1 реализован). Проверено вживую: организатору `OWNER_MUST_TRANSFER`, после удаления войти нельзя, профиль удалён.

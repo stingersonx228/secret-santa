@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useErrorText } from "@/components/useErrorText";
@@ -31,11 +32,17 @@ export function ChatPanel({ chatId, groupId, myRole, peerName, initialMessages }
   const t = useTranslations("game");
   const errorText = useErrorText();
   const format = useFormatter();
+  const router = useRouter();
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const lastSeen = useRef(initialMessages.at(-1)?.created_at ?? null);
+
+  // Сервер уже отметил чат прочитанным; обновляем вкладки группы, чтобы счётчик непрочитанного погас.
+  useEffect(() => {
+    router.refresh();
+  }, [router]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });

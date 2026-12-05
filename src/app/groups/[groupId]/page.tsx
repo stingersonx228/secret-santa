@@ -4,8 +4,8 @@ import { GroupGarland } from "@/components/groups/GroupGarland";
 import { InviteShare } from "@/components/groups/InviteShare";
 import { LeaveGroup } from "@/components/groups/LeaveGroup";
 import { MemberActions } from "@/components/groups/MemberActions";
+import { NextStep } from "@/components/groups/NextStep";
 import { Avatar } from "@/components/ui/Avatar";
-import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { requireUser } from "@/lib/auth";
 
@@ -27,10 +27,26 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
   const money = format.number(Number(group.budget_amount), { style: "currency", currency: group.budget_currency, maximumFractionDigits: 0 });
   const active = members.filter((m) => m.status === "active");
   const filled = active.filter((m) => m.wishlist_filled).length;
-  const myWishlistFilled = members.find((m) => m.is_me)?.wishlist_filled;
+  const myWishlistFilled = !!members.find((m) => m.is_me)?.wishlist_filled;
+  // После жеребьёвки подсказке нужна только своя пара (кому я дарю), её и так видит владелец.
+  const { data: assignRows } = !open && me?.has_assignment
+    ? await supabase.rpc("get_my_assignment", { p_group_id: groupId })
+    : { data: null };
+  const assignment = assignRows?.[0];
 
   return (
     <>
+      <NextStep
+        groupId={groupId}
+        open={open}
+        organizer={organizer}
+        activeCount={active.length}
+        myWishlistFilled={myWishlistFilled}
+        drawAt={group.draw_at}
+        exchangeAt={group.exchange_at}
+        giftee={assignment ? { name: assignment.receiver_display_name, bought: assignment.bought } : null}
+      />
+
       <GroupGarland members={members} drawn={!open} />
 
       <Card className="grid gap-4 sm:grid-cols-3">
@@ -46,15 +62,9 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
         </Card>
       ) : null}
 
-      {!myWishlistFilled ? (
-        <Card className="flex flex-wrap items-center justify-between gap-3 bg-gold-soft ring-gold/30">
-          <p className="font-semibold text-gold-text">{t("fillWishlist")}</p>
-          <Link href={`/groups/${groupId}/wishlist`} className={buttonClasses("primary")}>{t("openWishlist")}</Link>
-        </Card>
-      ) : null}
 
       {open ? (
-        <Card className="flex flex-col gap-3">
+        <Card id="invite" className="flex scroll-mt-4 flex-col gap-3">
           <h2 className="text-xl font-bold text-ink">{t("inviteTitle")}</h2>
           <p className="text-muted">{t("inviteText")}</p>
           <InviteShare code={group.invite_code} />

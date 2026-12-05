@@ -14,7 +14,7 @@ export function Field({ label, hint, error, className, id, ...rest }: FieldProps
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={inputId} className="text-sm font-semibold text-ink">
+      <label htmlFor={inputId} className="text-sm font-semibold text-snow">
         {label}
       </label>
       <input
@@ -22,18 +22,18 @@ export function Field({ label, hint, error, className, id, ...rest }: FieldProps
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          "min-h-12 rounded-(--radius-control) bg-paper px-4 text-base text-ink ring-1 ring-inset ring-line-strong",
-          "placeholder:text-muted/70 focus:ring-2 focus:ring-pine focus:outline-none",
-          error && "ring-2 ring-berry",
+          "min-h-12 rounded-(--radius-control) bg-night-raised px-4 text-base text-snow ring-1 ring-inset ring-wire-strong",
+          "placeholder:text-frost/70 focus:ring-2 focus:ring-amber focus:outline-none",
+          error && "ring-2 ring-coral",
         )}
         {...rest}
       />
       {error ? (
-        <p id={`${inputId}-error`} role="alert" className="text-sm text-berry">
+        <p id={`${inputId}-error`} role="alert" className="text-sm text-coral">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${inputId}-hint`} className="text-sm text-muted">
+        <p id={`${inputId}-hint`} className="text-sm text-frost">
           {hint}
         </p>
       ) : null}

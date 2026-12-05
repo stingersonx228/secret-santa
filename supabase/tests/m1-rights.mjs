@@ -1,15 +1,15 @@
 // Сценарий прав M1 для стенда beesting pg-harness (встроенный Postgres с ролями Supabase).
-// Запуск: node <pgh>/harness.mjs --repo . --migrations supabase/migrations/20261205170000_core_groups.sql --scenario supabase/tests/m1-rights.mjs
+// Запуск: pnpm test:db
 // Покрывает тесты контракта: 1 (чужая группа не видна), 5 (вишлист видит только владелец и его Санта),
 // 6 (исключения видит только организатор), плюс коды ошибок RPC 3.1–3.3.
 
-export default async function (h) {
+export default async function m1Rights(h) {
   const code = (c) => ({ message: c });
   const one = async (p) => (await p).rows[0];
 
   const [aliya, bekzat, dana, erlan, outsider] = await Promise.all(
     ['aliya', 'bekzat', 'dana', 'erlan', 'out'].map((n) =>
-      h.createUser({ email: `${n}@demo.santa.test` }),
+      h.createUser({ email: `${n}@test.local` }),
     ),
   );
   await h.q(`update public.profiles set display_name = initcap(split_part(u.email, '@', 1))
@@ -85,6 +85,10 @@ export default async function (h) {
   const touched = await h.asUser(bekzat, `update public.profiles set display_name = 'Hack' where id = $1`, [dana]);
   h.assert.equal(touched.rowCount, 0, 'edited foreign profile');
   await h.rejects(h.asUser(bekzat, `update public.profiles set id = gen_random_uuid() where id = $1`, [bekzat]), /permission denied/);
+  await h.rejects(h.asUser(bekzat, `update public.profiles set display_name = '   ' where id = $1`, [bekzat]), /check constraint/);
+  await h.rejects(h.asUser(bekzat, `update public.profiles set avatar_url = 'javascript:alert(1)' where id = $1`, [bekzat]), /check constraint/);
+  const long = await h.q(`insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'long@test.local', jsonb_build_object('display_name', repeat('a', 49) || ' b')) returning id`);
+  h.assert.equal((await one(h.q('select display_name from public.profiles where id = $1', [long.rows[0].id]))).display_name, 'a'.repeat(49));
 
   // --- тест 5: вишлист видит только владелец и его Санта
   await h.asUser(bekzat, `insert into public.wishlist_items (member_id, title, url) values ($1, 'Термос', 'https://example.com')`, [mB]);

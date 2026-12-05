@@ -1,0 +1,15 @@
+// pnpm test:db — все миграции по порядку на встроенном Postgres с ролями Supabase, потом сценарии прав.
+// Прод не трогает. Стенд: supabase/tests/harness.mjs (beesting pg-harness).
+import { spawnSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
+
+const migrations = readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql')).sort()
+  .map((f) => `supabase/migrations/${f}`).join(',');
+const scenarios = ['supabase/tests/m1-rights.mjs', 'supabase/tests/demo-seed.mjs'];
+
+for (const [i, scenario] of scenarios.entries()) {
+  const args = ['supabase/tests/harness.mjs', '--repo', '.', '--migrations', migrations, '--scenario', scenario];
+  if (i > 0) args.push('--no-audit');
+  const r = spawnSync(process.execPath, args, { stdio: 'inherit' });
+  if (r.status !== 0) process.exit(r.status ?? 1);
+}

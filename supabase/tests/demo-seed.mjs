@@ -48,6 +48,16 @@ export default async function demoSeed(h) {
   await h.q('delete from public.groups where id = $1', [realGroup.id]);
   h.log('демо: сброс не трогает чужие группы, кнопка сброса только у демо-героя и раз в минуту');
 
+  // Демо-аккаунт общий: песочница одного гостя переживает сброс, который нажал другой гость.
+  const sandbox = (await h.asUser(tomiris, 'select public.create_sandbox() id')).rows[0].id;
+  await h.q(`update public.groups set created_at = now() - interval '2 minutes' where owner_id in (select user_id from private.demo_heroes()) and not is_sandbox`);
+  await h.asUser(malika, 'select public.reset_demo()');
+  await h.q('select private.seed_demo_data()');
+  h.assert.equal((await h.q('select count(*)::int n from public.groups where id = $1 and is_sandbox', [sandbox])).rows[0].n, 1, 'demo reset deleted a sandbox');
+  h.assert.equal((await h.q(`select count(*)::int n from public.groups where name in ('Офис · до жеребьёвки', 'Друзья · пары готовы', 'Семья · день вручения')`)).rows[0].n, 3);
+  await h.q('delete from public.groups where id = $1', [sandbox]);
+  h.log('демо: ручной и ночной сброс не стирают пробную группу гостя');
+
   // После жеребьёвки: 6 пар, в каждом чате переписка, каждый видит только свою пару.
   const drawn = (await h.q(`select id from public.groups where name = 'Друзья · пары готовы'`)).rows[0].id;
   const stats = (await h.q(`select (select count(*)::int from public.assignments where group_id = $1) pairs,

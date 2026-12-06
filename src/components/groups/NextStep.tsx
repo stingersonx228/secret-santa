@@ -52,7 +52,7 @@ export async function NextStep({ groupId, open, organizer, activeCount, myWishli
     text = t("revealText");
     action = { href: `${base}/reveal`, label: t("revealCta") };
   } else if (giftee && !giftee.bought) {
-    title = t("giftTitle", { name: giftee.name ?? "?" });
+    title = giftee.name === null ? t("giftTitleHidden") : t("giftTitle", { name: giftee.name });
     text = t("giftText", { date: when(exchangeAt) });
     action = { href: `${base}/gift`, label: t("giftCta") };
   } else if (giftee) {

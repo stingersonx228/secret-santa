@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
 import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import { useErrorText } from "@/components/useErrorText";
@@ -12,7 +13,10 @@ import { createClient } from "@/lib/supabase/client";
 
 const CURRENCIES = ["KZT", "RUB", "USD", "EUR"] as const;
 
-type Initial = { id: string; name: string; budget_amount: number; budget_currency: string; draw_at: string; exchange_at: string; status: string };
+type Initial = {
+  id: string; name: string; budget_amount: number; budget_currency: string; draw_at: string; exchange_at: string; status: string;
+  hide_recipient: boolean;
+};
 
 /** ISO → значение для input[type=datetime-local] в часовом поясе браузера. */
 const toLocalInput = (iso: string) => {
@@ -33,6 +37,7 @@ export function GroupForm({ initial }: { initial?: Initial }) {
     drawAt: initial ? toLocalInput(initial.draw_at) : "",
     exchangeAt: initial ? toLocalInput(initial.exchange_at) : "",
   });
+  const [hideRecipient, setHideRecipient] = useState(initial?.hide_recipient ?? false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -80,6 +85,7 @@ export function GroupForm({ initial }: { initial?: Initial }) {
         p_budget_currency: v.currency,
         p_draw_at: locked ? undefined : v.drawAt.toISOString(),
         p_exchange_at: v.exchangeAt.toISOString(),
+        p_hide_recipient: locked ? undefined : hideRecipient,
       });
       // При успехе кнопка остаётся занятой до перехода: иначе повторный клик успевал отправить форму ещё раз.
       if (error) {
@@ -95,6 +101,7 @@ export function GroupForm({ initial }: { initial?: Initial }) {
         p_budget_currency: v.currency,
         p_draw_at: v.drawAt.toISOString(),
         p_exchange_at: v.exchangeAt.toISOString(),
+        p_hide_recipient: hideRecipient,
       });
       // Повторный клик, пока идёт переход, создавал вторую такую же группу.
       if (error || !data) {
@@ -116,6 +123,34 @@ export function GroupForm({ initial }: { initial?: Initial }) {
       <Field label={t("drawAt")} type="datetime-local" value={values.drawAt} onChange={set("drawAt")} error={errors.drawAt}
         disabled={locked} hint={locked ? t("drawLocked") : t("drawHint")} />
       <Field label={t("exchangeAt")} type="datetime-local" value={values.exchangeAt} onChange={set("exchangeAt")} error={errors.exchangeAt} />
+      <fieldset className="flex flex-col gap-2" disabled={locked} aria-describedby={locked ? "mode-locked" : undefined}>
+        <legend className="mb-1.5 text-sm font-semibold text-snow">{t("modeLabel")}</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {([[false, "modeClassic", "modeClassicHint"], [true, "modeDouble", "modeDoubleHint"]] as const).map(([value, label, hint]) => (
+            <label
+              key={label}
+              className={cn(
+                "flex cursor-pointer gap-3 rounded-(--radius-control) bg-night-high p-4 ring-1 ring-inset ring-wire-strong transition-shadow",
+                "has-[:checked]:ring-2 has-[:checked]:ring-amber has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-amber",
+                locked && "cursor-not-allowed opacity-60",
+              )}
+            >
+              <input
+                type="radio"
+                name="secret-mode"
+                className="mt-1 size-4 shrink-0 accent-amber"
+                checked={hideRecipient === value}
+                onChange={() => setHideRecipient(value)}
+              />
+              <span className="flex flex-col gap-1">
+                <span className="font-semibold text-snow">{t(label)}</span>
+                <span className="text-sm text-frost">{t(hint)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {locked ? <p id="mode-locked" className="text-sm text-frost">{t("modeLocked")}</p> : null}
+      </fieldset>
       {formError ? <p role="alert" className="text-sm text-berry">{formError}</p> : null}
       <Button type="submit" loading={pending}>{initial ? t("save") : t("create")}</Button>
     </form>

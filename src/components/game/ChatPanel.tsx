@@ -21,6 +21,8 @@ type Props = {
   myRole: "santa" | "recipient";
   /** Имя получателя для дарителя; у получателя собеседник всегда «Тайный Санта». */
   peerName: string | null;
+  /** «Двойная тайна»: имя получателя дарителю неизвестно до дня вручения. */
+  peerHidden?: boolean;
   initialMessages: Row[];
 };
 
@@ -30,7 +32,7 @@ function merge(list: Message[], row: Row): Message[] {
   return [...rest, row].sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
-export function ChatPanel({ chatId, groupId, myRole, peerName, initialMessages }: Props) {
+export function ChatPanel({ chatId, groupId, myRole, peerName, peerHidden = false, initialMessages }: Props) {
   const t = useTranslations("game");
   const errorText = useErrorText();
   const format = useFormatter();
@@ -173,7 +175,9 @@ export function ChatPanel({ chatId, groupId, myRole, peerName, initialMessages }
           ← {t("chat.back")}
         </Link>
         <h2 className="truncate text-lg font-bold text-ink">
-          {myRole === "santa" ? t("chat.withRecipient", { name: peerName ?? "?" }) : t("chat.withSanta")}
+          {myRole === "santa"
+            ? peerHidden ? t("chat.withHiddenRecipient") : t("chat.withRecipient", { name: peerName ?? "?" })
+            : t("chat.withSanta")}
         </h2>
       </div>
 
@@ -196,7 +200,7 @@ export function ChatPanel({ chatId, groupId, myRole, peerName, initialMessages }
                 } ${msg.pending ? "opacity-60" : ""}`}
               >
                 {!mine ? (
-                  <p className="mb-1 text-xs opacity-70">{myRole === "recipient" ? t("chat.secretSanta") : peerName}</p>
+                  <p className="mb-1 text-xs opacity-70">{myRole === "recipient" ? t("chat.secretSanta") : peerName ?? t("chat.recipient")}</p>
                 ) : null}
                 <p className="break-words whitespace-pre-wrap">{msg.body}</p>
                 {msg.failed ? (

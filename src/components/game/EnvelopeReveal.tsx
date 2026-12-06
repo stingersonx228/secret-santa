@@ -16,7 +16,9 @@ const ease = [0.22, 1, 0.36, 1] as const;
  * выезжает наружу, потом открывается обычный экран. Что конверт уже вскрыт на этом устройстве, помнит cookie,
  * поэтому сервер сразу рисует нужное и имя не мелькает до анимации.
  */
-export function EnvelopeReveal({ chatId, name, children }: { chatId: string; name: string; children: ReactNode }) {
+export function EnvelopeReveal({ chatId, name, kicker, lead, children }: {
+  chatId: string; name: string; kicker?: string; lead?: string; children: ReactNode;
+}) {
   const t = useTranslations("game");
   const [stage, setStage] = useState<Stage>("sealed");
 
@@ -51,7 +53,7 @@ export function EnvelopeReveal({ chatId, name, children }: { chatId: string; nam
               animate={stage === "opening" ? { y: "-44%", zIndex: 25, opacity: 1 } : { y: "8%", zIndex: 10, opacity: 0 }}
               transition={{ delay: stage === "opening" ? 0.5 : 0, duration: 0.8, ease, opacity: { delay: stage === "opening" ? 0.45 : 0, duration: 0.15 } }}
             >
-              <p className="text-sm font-semibold tracking-wide text-[oklch(0.45_0.06_40)]">{t("envelope.youGive")}</p>
+              <p className="text-sm font-semibold tracking-wide text-[oklch(0.45_0.06_40)]">{kicker ?? t("envelope.youGive")}</p>
               <p className="font-display text-3xl leading-tight font-extrabold break-words text-[oklch(0.3_0.08_25)]">{name}</p>
               {stage === "opening" ? <Burst count={18} radius={110} size={8} /> : null}
             </motion.div>
@@ -79,7 +81,7 @@ export function EnvelopeReveal({ chatId, name, children }: { chatId: string; nam
             </motion.div>
           </div>
           <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-            <p className="text-frost text-balance">{t("envelope.lead")}</p>
+            <p className="text-frost text-balance">{lead ?? t("envelope.lead")}</p>
             <Button size="lg" className="w-full" onClick={open} disabled={stage !== "sealed"}>
               {t("envelope.open")}
             </Button>

@@ -52,7 +52,9 @@
       "noAssignmentText": "Wait for the draw to happen.",
       "link": "Open link",
       "doNotGift": "Please don't gift",
-      "sizes": "Sizes"
+      "sizes": "Sizes",
+      "hiddenName": "Secret giftee",
+      "hiddenText": "The name opens on exchange day. Wishlist pictures will show then too."
     },
     "santa": {
       "from": "Gift from",
@@ -75,7 +77,9 @@
       "back": "Back",
       "withRecipient": "Chat with your giftee: {name}",
       "withSanta": "Chat with your Secret Santa",
-      "charsLeft": "{count} left"
+      "charsLeft": "{count} left",
+      "withHiddenRecipient": "Chat with your giftee",
+      "recipient": "Giftee"
     },
     "progress": {
       "title": "Group progress",
@@ -140,7 +144,10 @@
     "envelope": {
       "youGive": "You're giving to",
       "lead": "The draw picked your giftee. Only you know the name.",
-      "open": "Open the envelope"
+      "open": "Open the envelope",
+      "hiddenKicker": "Your giftee is",
+      "hiddenName": "a secret until exchange day",
+      "hiddenLead": "This group is a double secret: the name opens on exchange day, the wishlist and chat are available now."
     },
     "ideas": {
       "title": "Gift ideas",
@@ -310,7 +317,8 @@
       "santaCta": "My Santa",
       "revealTitle": "Gift day is here!",
       "revealText": "Mark your gift as received and reveal who you were gifting. You'll see your own Santa once they reveal too.",
-      "revealCta": "Go to reveal"
+      "revealCta": "Go to reveal",
+      "giftTitleHidden": "You are giving to a secret giftee"
     },
     "sandboxCreate": "Trial group with bots",
     "sandboxHint": "You and 5 bots: walk through the whole cycle yourself",
@@ -328,7 +336,8 @@
     "membersNoMatch": "No one matches “{query}”.",
     "membersFound": "Found: {count}",
     "garlandShown": "The garland shows the first {shown} of {total} members.",
-    "inviteImportLink": "Invite from a list (for companies)"
+    "inviteImportLink": "Invite from a list (for companies)",
+    "secretBadge": "Double secret"
   },
   "groupForm": {
     "titleNew": "New group",
@@ -353,7 +362,13 @@
     "deleteConfirm": "To delete the group, type its name: {name}",
     "delete": "Delete group",
     "deleteTitle": "Delete the group “{name}”? This can’t be undone.",
-    "drawnAt": "Draw held"
+    "drawnAt": "Draw held",
+    "modeLabel": "Secrecy mode",
+    "modeClassic": "Classic",
+    "modeClassicHint": "After the draw everyone sees who they give to: name, wishlist and chat.",
+    "modeDouble": "Double secret",
+    "modeDoubleHint": "Givers see only the wishlist and an anonymous chat. The giftee’s name is revealed on exchange day.",
+    "modeLocked": "The mode cannot change after the draw."
   },
   "groupNav": {
     "label": "Group sections",

@@ -117,8 +117,11 @@ export function LoginForm({ next }: { next: string }) {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {HEROES.map((hero) => (
             <Button key={hero.id} variant="secondary" loading={pending === hero.id} disabled={pending !== null} onClick={() => demo(hero.id)}>
-              {locale === "en" ? hero.en : hero.ru}
-              {"role" in hero ? <span className="text-xs font-normal text-muted">· {t("organizer")}</span> : null}
+              {/* flex-wrap: подпись «организатор» (в казахском длинная) уходит на вторую строку, а не вылезает из кнопки. */}
+              <span className="flex min-w-0 flex-wrap items-baseline justify-center gap-x-1.5 py-1.5 text-center leading-tight">
+                {locale === "en" ? hero.en : hero.ru}
+                {"role" in hero ? <span className="text-xs font-normal text-muted">· {t("organizer")}</span> : null}
+              </span>
             </Button>
           ))}
         </div>

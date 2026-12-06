@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { rateLimited } from "@/lib/rateLimit";
 import { unfurl, UnfurlError } from "@/lib/unfurl";
 import { IMAGE_TYPES, safeFetch } from "@/lib/unfurl/net";
 
@@ -14,8 +15,8 @@ const bodySchema = z.object({ url: z.string().trim().min(1).max(2000) });
 const json = (status: number, body: Record<string, unknown>) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-// Не больше 20 запросов за 10 минут на пользователя. Память одного инстанса: от случайной долбёжки,
-// а не от распределённой атаки (её режет платформа).
+// Не больше 20 запросов за 10 минут на пользователя. Основной счётчик в базе (rateLimited), этот,
+// в памяти инстанса, страхует на случай сбоя RPC.
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = 20;
 const hits = new Map<string, number[]>();
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
 
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return json(400, { error: "VALIDATION_FAILED", details: "url" });
-  if (limited(user.id)) return json(429, { error: "RATE_LIMITED" });
+  if (await rateLimited(supabase, "unfurl", () => limited(user.id))) return json(429, { error: "RATE_LIMITED" });
 
   try {
     const item = await unfurl(body.data.url);

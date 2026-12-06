@@ -53,7 +53,8 @@ test("полный цикл формирования группы", async ({ bro
   const groupUrl = new URL(tomiris.url()).pathname;
   await expect(tomiris.getByRole("heading", { level: 1, name: groupName })).toBeVisible();
   await expect(membersHeading(tomiris)).toHaveText("Участники (1)");
-  const code = (await tomiris.locator("p[aria-label^='Код приглашения']").innerText()).trim();
+  // Код для читалок записан по буквам: «Код приглашения: A B C …».
+  const code = (await tomiris.getByText(/^Код приглашения:/).textContent())!.replace("Код приглашения:", "").replace(/\s/g, "");
   expect(code).toMatch(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/);
 
   // 2. Асхат открывает ссылку-приглашение без входа: вход с возвратом, потом «Вступить».

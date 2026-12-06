@@ -158,7 +158,9 @@
       "sourceAi": "Ideas suggested by AI from the wishlist and budget.",
       "sourceFallback": "Ideas put together from the wishlist and budget.",
       "failed": "Couldn't come up with ideas. Try again.",
-      "rateLimited": "Too many requests. Wait a couple of minutes."
+      "rateLimited": "Too many requests. Wait a couple of minutes.",
+      "shopFind": "Find on",
+      "shopLinkLabel": "Find “{title}” on {shop} (opens in a new tab)"
     }
   },
   "home": {

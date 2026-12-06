@@ -8,8 +8,35 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SparklesIcon } from "@/components/icons";
 import { ideaSchema } from "@/lib/ai/giftIdeas";
+import { buildShopLinks } from "@/lib/shopLinks";
 
-const responseSchema = z.object({ source: z.enum(["ai", "fallback"]), ideas: z.array(ideaSchema) });
+/** «Найти на Kaspi · Wildberries · Ozon»: поиск идеи на маркетплейсах. Ссылки строятся здесь, на клиенте. */
+function ShopLinks({ title }: { title: string }) {
+  const t = useTranslations("game");
+  const links = buildShopLinks(title);
+  if (links.length === 0) return null;
+  return (
+    <p className="mt-0.5 -mb-2 -ml-1.5 flex flex-wrap items-center text-xs sm:mb-0">
+      <span aria-hidden className="pl-1.5 pr-0.5 text-muted">{t("ideas.shopFind")}</span>
+      {links.map((link, i) => (
+        <span key={link.shop} className="inline-flex items-center">
+          {i > 0 ? <span aria-hidden className="text-muted">·</span> : null}
+          <a
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            aria-label={t("ideas.shopLinkLabel", { title: title.trim(), shop: link.label })}
+            className="rounded-md px-1.5 py-3 font-semibold text-amber underline-offset-4 transition-colors hover:text-snow hover:underline focus-visible:text-snow focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-amber sm:py-1.5"
+          >
+            {link.label}
+          </a>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+const responseSchema =z.object({ source: z.enum(["ai", "fallback"]), ideas: z.array(ideaSchema) });
 
 /** «Подсказать идеи»: идеи подарка по вишлисту и бюджету получателя. Имена в модель не уходят. */
 export function GiftIdeas({ groupId }: { groupId: string }) {
@@ -62,6 +89,7 @@ export function GiftIdeas({ groupId }: { groupId: string }) {
                   <p className="font-semibold break-words text-snow">{idea.title}</p>
                   <p className="text-sm text-frost">{idea.why}</p>
                   {idea.price ? <p className="mt-0.5 text-xs font-semibold text-mint">{idea.price}</p> : null}
+                  <ShopLinks title={idea.title} />
                 </div>
               </li>
             ))}

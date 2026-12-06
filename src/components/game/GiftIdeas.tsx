@@ -56,7 +56,7 @@ export function GiftIdeas({ groupId }: { groupId: string }) {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
             {state.data.ideas.map((idea, i) => (
-              <li key={idea.title} className="flex gap-3 rounded-xl bg-night-high/60 p-3 ring-1 ring-wire">
+              <li key={`${i}-${idea.title}`} className="flex gap-3 rounded-xl bg-night-high/60 p-3 ring-1 ring-wire">
                 <span aria-hidden className="font-display text-lg font-bold text-amber">{i + 1}</span>
                 <div className="min-w-0">
                   <p className="font-semibold break-words text-snow">{idea.title}</p>

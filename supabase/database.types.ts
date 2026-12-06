@@ -269,6 +269,7 @@ export type Database = {
           draw_failed_at: string | null
           drawn_at: string | null
           exchange_at: string
+          hide_recipient: boolean
           id: string
           invite_code: string
           is_sandbox: boolean
@@ -285,6 +286,7 @@ export type Database = {
           draw_failed_at?: string | null
           drawn_at?: string | null
           exchange_at: string
+          hide_recipient?: boolean
           id?: string
           invite_code: string
           is_sandbox?: boolean
@@ -300,6 +302,7 @@ export type Database = {
           draw_failed_at?: string | null
           drawn_at?: string | null
           exchange_at?: string
+          hide_recipient?: boolean
           id?: string
           invite_code?: string
           is_sandbox?: boolean
@@ -726,6 +729,7 @@ export type Database = {
           p_budget_currency: string
           p_draw_at: string
           p_exchange_at: string
+          p_hide_recipient?: boolean
           p_name: string
         }
         Returns: {
@@ -736,6 +740,7 @@ export type Database = {
           draw_failed_at: string | null
           drawn_at: string | null
           exchange_at: string
+          hide_recipient: boolean
           id: string
           invite_code: string
           is_sandbox: boolean
@@ -849,9 +854,10 @@ export type Database = {
           bought: boolean
           chat_id: string
           received: boolean
-          receiver_avatar_url: string
-          receiver_display_name: string
-          receiver_member_id: string
+          receiver_avatar_url: string | null
+          receiver_display_name: string | null
+          receiver_member_id: string | null
+          recipient_hidden: boolean
           revealed: boolean
           status: string
         }[]
@@ -894,6 +900,14 @@ export type Database = {
           receiver_display_name: string
           receiver_member_id: string
           revealed_at: string
+        }[]
+      }
+      get_recipient_wishlist: {
+        Args: { p_group_id: string }
+        Returns: {
+          do_not_gift: string
+          items: Json
+          sizes: string
         }[]
       }
       get_santa_chat: {
@@ -1035,6 +1049,7 @@ export type Database = {
           p_draw_at?: string
           p_exchange_at?: string
           p_group_id: string
+          p_hide_recipient?: boolean
           p_name?: string
         }
         Returns: {
@@ -1045,6 +1060,7 @@ export type Database = {
           draw_failed_at: string | null
           drawn_at: string | null
           exchange_at: string
+          hide_recipient: boolean
           id: string
           invite_code: string
           is_sandbox: boolean

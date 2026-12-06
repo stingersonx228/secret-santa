@@ -87,6 +87,12 @@ export default async function m1Rights(h) {
   await h.rejects(h.asUser(bekzat, `update public.profiles set id = gen_random_uuid() where id = $1`, [bekzat]), /permission denied/);
   await h.rejects(h.asUser(bekzat, `update public.profiles set display_name = '   ' where id = $1`, [bekzat]), /check constraint/);
   await h.rejects(h.asUser(bekzat, `update public.profiles set avatar_url = 'javascript:alert(1)' where id = $1`, [bekzat]), /check constraint/);
+  // Аватар только из своей папки Storage: чужой сервер (трекинг-пиксель) и чужая папка не проходят.
+  const storage = 'https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/public/avatars';
+  await h.rejects(h.asUser(bekzat, `update public.profiles set avatar_url = 'https://example.com/x.png' where id = $1`, [bekzat]), /check constraint/);
+  await h.rejects(h.asUser(bekzat, `update public.profiles set avatar_url = $2 where id = $1`, [bekzat, `${storage}/${dana}/avatar.png`]), /check constraint/);
+  await h.asUser(bekzat, `update public.profiles set avatar_url = $2 where id = $1`, [bekzat, `${storage}/${bekzat}/avatar.png?v=1796532375354`]);
+  await h.asUser(bekzat, `update public.profiles set avatar_url = null where id = $1`, [bekzat]);
   const long = await h.q(`insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'long@test.local', jsonb_build_object('display_name', repeat('a', 49) || ' b')) returning id`);
   h.assert.equal((await one(h.q('select display_name from public.profiles where id = $1', [long.rows[0].id]))).display_name, 'a'.repeat(49));
 

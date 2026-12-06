@@ -35,102 +35,102 @@ test("полный цикл формирования группы", async ({ bro
   const baseURL = String(testInfo.project.use.baseURL);
   const groupName = `Цикл ${testInfo.project.name} ${Date.now() % 100000}`;
 
-  // 1. Алия создаёт группу. Сначала пустая форма показывает ошибки.
-  const aliya = await hero(browser, baseURL, "Алия");
-  await aliya.goto("/groups/new");
-  await aliya.getByRole("button", { name: "Создать группу" }).click();
-  await expect(aliya.getByText("Название от 1 до 80 символов.")).toBeVisible();
-  await aliya.getByLabel("Название").fill(groupName);
-  await aliya.getByLabel("Бюджет подарка").fill("3000");
-  await aliya.getByLabel("Дата жеребьёвки").fill(localInput(2));
-  await aliya.getByLabel("Дата вручения").fill(localInput(6));
-  await aliya.getByRole("button", { name: "Создать группу" }).click();
-  await aliya.waitForURL(/\/groups\/[0-9a-f-]{36}$/);
-  const groupUrl = new URL(aliya.url()).pathname;
-  await expect(aliya.getByRole("heading", { level: 1, name: groupName })).toBeVisible();
-  await expect(membersHeading(aliya)).toHaveText("Участники (1)");
-  const code = (await aliya.locator("p[aria-label^='Код приглашения']").innerText()).trim();
+  // 1. Томирис создаёт группу. Сначала пустая форма показывает ошибки.
+  const tomiris = await hero(browser, baseURL, "Томирис");
+  await tomiris.goto("/groups/new");
+  await tomiris.getByRole("button", { name: "Создать группу" }).click();
+  await expect(tomiris.getByText("Название от 1 до 80 символов.")).toBeVisible();
+  await tomiris.getByLabel("Название").fill(groupName);
+  await tomiris.getByLabel("Бюджет подарка").fill("3000");
+  await tomiris.getByLabel("Дата жеребьёвки").fill(localInput(2));
+  await tomiris.getByLabel("Дата вручения").fill(localInput(6));
+  await tomiris.getByRole("button", { name: "Создать группу" }).click();
+  await tomiris.waitForURL(/\/groups\/[0-9a-f-]{36}$/);
+  const groupUrl = new URL(tomiris.url()).pathname;
+  await expect(tomiris.getByRole("heading", { level: 1, name: groupName })).toBeVisible();
+  await expect(membersHeading(tomiris)).toHaveText("Участники (1)");
+  const code = (await tomiris.locator("p[aria-label^='Код приглашения']").innerText()).trim();
   expect(code).toMatch(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/);
 
-  // 2. Бекзат открывает ссылку-приглашение без входа: вход с возвратом, потом «Вступить».
-  const bekzat = await hero(browser, baseURL, "Бекзат", `/join/${code}`);
-  await expect(bekzat).toHaveURL(new RegExp(`/join/${code}$`));
-  await expect(bekzat.getByRole("heading", { name: groupName })).toBeVisible();
-  await bekzat.getByRole("button", { name: "Вступить" }).click();
-  await bekzat.waitForURL(new RegExp(`${groupUrl}$`));
-  await expect(membersHeading(bekzat)).toHaveText("Участники (2)");
+  // 2. Асхат открывает ссылку-приглашение без входа: вход с возвратом, потом «Вступить».
+  const askhat = await hero(browser, baseURL, "Асхат", `/join/${code}`);
+  await expect(askhat).toHaveURL(new RegExp(`/join/${code}$`));
+  await expect(askhat.getByRole("heading", { name: groupName })).toBeVisible();
+  await askhat.getByRole("button", { name: "Вступить" }).click();
+  await askhat.waitForURL(new RegExp(`${groupUrl}$`));
+  await expect(membersHeading(askhat)).toHaveText("Участники (2)");
 
   // 3. Повторная ссылка не дублирует участие; неверный код даёт понятную ошибку.
-  await bekzat.goto(`/join/${code}`);
-  await expect(bekzat.getByText(`Вы уже в группе «${groupName}»`)).toBeVisible();
-  await bekzat.goto("/join/ZZZZZZZZ");
-  await expect(bekzat.getByText("Приглашение не найдено. Проверьте код.")).toBeVisible();
+  await askhat.goto(`/join/${code}`);
+  await expect(askhat.getByText(`Вы уже в группе «${groupName}»`)).toBeVisible();
+  await askhat.goto("/join/ZZZZZZZZ");
+  await expect(askhat.getByText("Приглашение не найдено. Проверьте код.")).toBeVisible();
 
-  // 4. Дана вводит код руками: строчными и с пробелом.
-  const dana = await hero(browser, baseURL, "Дана");
-  await dana.getByLabel("Код приглашения").fill(`${code.slice(0, 4).toLowerCase()} ${code.slice(4).toLowerCase()}`);
-  await dana.getByRole("button", { name: "Найти группу" }).click();
-  await dana.getByRole("button", { name: "Вступить" }).click();
-  await dana.waitForURL(new RegExp(`${groupUrl}$`));
-  await expect(membersHeading(dana)).toHaveText("Участники (3)");
+  // 4. Малика вводит код руками: строчными и с пробелом.
+  const malika = await hero(browser, baseURL, "Малика");
+  await malika.getByLabel("Код приглашения").fill(`${code.slice(0, 4).toLowerCase()} ${code.slice(4).toLowerCase()}`);
+  await malika.getByRole("button", { name: "Найти группу" }).click();
+  await malika.getByRole("button", { name: "Вступить" }).click();
+  await malika.waitForURL(new RegExp(`${groupUrl}$`));
+  await expect(membersHeading(malika)).toHaveText("Участники (3)");
 
-  // 5. Бекзат заполняет вишлист, организатор видит счётчик.
-  await bekzat.goto(`${groupUrl}/wishlist`);
-  await bekzat.getByLabel("Что это").fill("Термос");
-  await bekzat.getByRole("button", { name: "Добавить", exact: true }).click();
-  await expect(bekzat.getByText("Термос", { exact: true })).toBeVisible();
-  await aliya.goto(groupUrl);
-  await expect(aliya.getByText("Вишлисты: 1 из 3")).toBeVisible();
+  // 5. Асхат заполняет вишлист, организатор видит счётчик.
+  await askhat.goto(`${groupUrl}/wishlist`);
+  await askhat.getByLabel("Что это").fill("Термос");
+  await askhat.getByRole("button", { name: "Добавить", exact: true }).click();
+  await expect(askhat.getByText("Термос", { exact: true })).toBeVisible();
+  await tomiris.goto(groupUrl);
+  await expect(tomiris.getByText("Вишлисты: 1 из 3")).toBeVisible();
 
-  // 6. Исключение Бекзат и Дана; участник не видит вкладку исключений.
-  await aliya.goto(`${groupUrl}/exclusions`);
-  await aliya.locator("label", { hasText: "Бекзат" }).click();
-  await aliya.locator("label", { hasText: "Дана" }).click();
-  await aliya.getByRole("button", { name: "Добавить набор" }).click();
-  await expect(aliya.getByText("Бекзат · Дана")).toBeVisible();
-  await bekzat.goto(groupUrl);
-  await expect(bekzat.getByRole("link", { name: "Исключения" })).toHaveCount(0);
+  // 6. Исключение Асхат и Малика; участник не видит вкладку исключений.
+  await tomiris.goto(`${groupUrl}/exclusions`);
+  await tomiris.locator("label", { hasText: "Асхат" }).click();
+  await tomiris.locator("label", { hasText: "Малика" }).click();
+  await tomiris.getByRole("button", { name: "Добавить набор" }).click();
+  await expect(tomiris.getByText("Асхат · Малика")).toBeVisible();
+  await askhat.goto(groupUrl);
+  await expect(askhat.getByRole("link", { name: "Исключения" })).toHaveCount(0);
 
   // 7. Организатор исключает Дану: её исключения снимаются сами.
-  await aliya.goto(groupUrl);
-  await memberRow(aliya, "Дана").getByRole("button", { name: "Исключить" }).click();
-  await expect(membersHeading(aliya)).toHaveText("Участники (2)");
-  await aliya.goto(`${groupUrl}/exclusions`);
-  await expect(aliya.getByText("Исключений нет.")).toBeVisible();
+  await tomiris.goto(groupUrl);
+  await memberRow(tomiris, "Малика").getByRole("button", { name: "Исключить" }).click();
+  await expect(membersHeading(tomiris)).toHaveText("Участники (2)");
+  await tomiris.goto(`${groupUrl}/exclusions`);
+  await expect(tomiris.getByText("Исключений нет.")).toBeVisible();
 
-  // 8. Дана возвращается по коду; Бекзат выходит сам.
-  await dana.goto(`/join/${code}`);
-  await dana.getByRole("button", { name: "Вступить" }).click();
-  await dana.waitForURL(new RegExp(`${groupUrl}$`));
-  await bekzat.goto(groupUrl);
-  await bekzat.getByRole("button", { name: "Выйти из группы" }).click();
-  await bekzat.waitForURL(/\/groups$/);
-  await expect(bekzat.getByText(groupName)).toHaveCount(0);
+  // 8. Малика возвращается по коду; Асхат выходит сам.
+  await malika.goto(`/join/${code}`);
+  await malika.getByRole("button", { name: "Вступить" }).click();
+  await malika.waitForURL(new RegExp(`${groupUrl}$`));
+  await askhat.goto(groupUrl);
+  await askhat.getByRole("button", { name: "Выйти из группы" }).click();
+  await askhat.waitForURL(/\/groups$/);
+  await expect(askhat.getByText(groupName)).toHaveCount(0);
 
   // 9. Организатор не может просто выйти; передаёт роль Дане и выходит.
-  await aliya.goto(groupUrl);
-  await expect(aliya.getByText("Чтобы выйти, сначала передайте роль организатора другому участнику.")).toBeVisible();
-  await memberRow(aliya, "Дана").getByRole("button", { name: "Сделать организатором" }).click();
-  // Ждём ответа сервера: строка Даны показывает новую роль, только потом вкладка «Настройки» пропадает.
-  await expect(memberRow(aliya, "Дана")).toContainText("организатор", { timeout: 15_000 });
-  await expect(aliya.getByRole("link", { name: "Настройки" })).toHaveCount(0, { timeout: 15_000 });
-  await aliya.getByRole("button", { name: "Выйти из группы" }).click();
-  await aliya.waitForURL(/\/groups$/);
+  await tomiris.goto(groupUrl);
+  await expect(tomiris.getByText("Чтобы выйти, сначала передайте роль организатора другому участнику.")).toBeVisible();
+  await memberRow(tomiris, "Малика").getByRole("button", { name: "Сделать организатором" }).click();
+  // Ждём ответа сервера: строка Малики показывает новую роль, только потом вкладка «Настройки» пропадает.
+  await expect(memberRow(tomiris, "Малика")).toContainText("организатор", { timeout: 15_000 });
+  await expect(tomiris.getByRole("link", { name: "Настройки" })).toHaveCount(0, { timeout: 15_000 });
+  await tomiris.getByRole("button", { name: "Выйти из группы" }).click();
+  await tomiris.waitForURL(/\/groups$/);
 
   // 10. Новый организатор правит название и удаляет группу (подтверждение вводом названия).
-  await dana.goto(`${groupUrl}/settings`);
+  await malika.goto(`${groupUrl}/settings`);
   const renamed = `${groupName} ✓`;
-  await dana.getByLabel("Название").fill(renamed);
-  await dana.getByRole("button", { name: "Сохранить" }).click();
-  await dana.waitForURL(new RegExp(`${groupUrl}$`));
-  await expect(dana.getByRole("heading", { level: 1, name: renamed })).toBeVisible();
-  await dana.goto(`${groupUrl}/settings`);
-  (dana as Page & { promptAnswer?: string }).promptAnswer = renamed;
-  await dana.getByRole("button", { name: "Удалить группу" }).click();
-  await dana.waitForURL(/\/groups$/);
-  await expect(dana.getByText(renamed)).toHaveCount(0);
+  await malika.getByLabel("Название").fill(renamed);
+  await malika.getByRole("button", { name: "Сохранить" }).click();
+  await malika.waitForURL(new RegExp(`${groupUrl}$`));
+  await expect(malika.getByRole("heading", { level: 1, name: renamed })).toBeVisible();
+  await malika.goto(`${groupUrl}/settings`);
+  (malika as Page & { promptAnswer?: string }).promptAnswer = renamed;
+  await malika.getByRole("button", { name: "Удалить группу" }).click();
+  await malika.waitForURL(/\/groups$/);
+  await expect(malika.getByText(renamed)).toHaveCount(0);
 
   // 11. Ссылка на удалённую группу больше не работает.
-  await dana.goto(`/join/${code}`);
-  await expect(dana.getByText("Приглашение не найдено. Проверьте код.")).toBeVisible();
+  await malika.goto(`/join/${code}`);
+  await expect(malika.getByText("Приглашение не найдено. Проверьте код.")).toBeVisible();
 });

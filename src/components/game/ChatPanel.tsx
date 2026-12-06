@@ -65,28 +65,59 @@ export function ChatPanel({ chatId, groupId, myRole, peerName, initialMessages }
 
   useEffect(() => {
     const supabase = createClient();
-    let subscribedOnce = false;
-    const channel = supabase
-      .channel(`chat:${chatId}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${chatId}` },
-        (payload) => {
-          const row = payload.new as Row;
-          setMessages((prev) => merge(prev, row));
-          if (row.author_role !== myRole) void supabase.rpc("mark_chat_read", { p_chat_id: chatId });
-        },
-      )
-      .subscribe((status) => {
-        if (status !== "SUBSCRIBED") return;
-        if (subscribedOnce) void catchUp();
-        subscribedOnce = true;
-      });
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let cancelled = false;
+    let live = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+
+    // Подписка только после того, как клиент достал сессию из cookie: иначе Realtime получает join
+    // без access_token, считает нас анонимом и молча не присылает ничего (нашло жюри 06.12).
+    const connect = async (attempt: number) => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (cancelled) return;
+      await supabase.realtime.setAuth(session?.access_token ?? null);
+      if (channel) await supabase.removeChannel(channel);
+      if (cancelled) return;
+      const reconnect = () => {
+        live = false;
+        clearTimeout(retry);
+        retry = setTimeout(() => void connect(attempt + 1), Math.min(1000 * 2 ** attempt, 15_000));
+      };
+      channel = supabase
+        .channel(`chat:${chatId}`)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "messages", filter: `chat_id=eq.${chatId}` },
+          (payload) => {
+            const row = payload.new as Row;
+            setMessages((prev) => merge(prev, row));
+            if (row.author_role !== myRole) void supabase.rpc("mark_chat_read", { p_chat_id: chatId });
+          },
+        )
+        // Ошибку фильтра сервер присылает системным сообщением, а статус канала остаётся SUBSCRIBED.
+        .on("system", {}, (payload: { status?: string }) => {
+          if (payload.status === "ok") live = true;
+          else if (payload.status === "error") reconnect();
+        })
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") void catchUp();
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reconnect();
+        });
+    };
+    void connect(0);
+
+    // Страховка: пока сервер не подтвердил подписку на сообщения, догружаем их сами каждые 3 секунды.
+    const poll = setInterval(() => {
+      if (!live && document.visibilityState === "visible") void catchUp();
+    }, 3000);
     const onVisible = () => { if (document.visibilityState === "visible") void catchUp(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      cancelled = true;
+      clearTimeout(retry);
+      clearInterval(poll);
       document.removeEventListener("visibilitychange", onVisible);
-      void supabase.removeChannel(channel);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [chatId, myRole, catchUp]);
 

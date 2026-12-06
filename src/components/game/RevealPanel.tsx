@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { useErrorText } from "@/components/useErrorText";
 import { errorCode } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 type Assignment = { revealed: boolean; receiver_display_name: string | null; receiver_avatar_url: string | null };
 type Reveal = {
@@ -35,6 +36,7 @@ const FINALE: Bulb[] = Array.from({ length: 7 }, (_, i) => ({ id: `finale-${i}`,
 export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment, initialReveals }: Props) {
   const t = useTranslations("game");
   const errorText = useErrorText();
+  const [confirm, confirmDialog] = useConfirm();
   const format = useFormatter();
   const now = useNow({ updateInterval: 30_000 });
   const [assignment, setAssignment] = useState(initialAssignment);
@@ -57,7 +59,7 @@ export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment
   }, [groupId]);
 
   async function reveal() {
-    if (loading || !window.confirm(t("reveal.confirm"))) return;
+    if (loading || !(await confirm({ title: t("reveal.confirm"), confirmLabel: t("reveal.cta") }))) return;
     setLoading(true);
     setError(null);
     const supabase = createClient();
@@ -78,6 +80,7 @@ export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment
 
   return (
     <div className="flex flex-col gap-4">
+      {confirmDialog}
       {assignment && !assignment.revealed ? (
         <div className="flex flex-col items-center gap-4 rounded-(--radius-card) bg-night-raised p-6 text-center ring-1 ring-wire">
           <span aria-hidden className="reveal-sway grid size-20 place-items-center rounded-full bg-amber/15 text-amber shadow-[0_0_48px_-8px_var(--color-amber)]">

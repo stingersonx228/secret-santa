@@ -11,7 +11,8 @@
     "errorText": "Check your connection and try again.",
     "notFoundTitle": "Page not found",
     "notFoundText": "The link may be outdated or mistyped.",
-    "goHome": "Go home"
+    "goHome": "Go home",
+    "cancel": "Cancel"
   },
   "locale": {
     "label": "Language",
@@ -308,7 +309,8 @@
     "dangerTitle": "Delete group",
     "deleteText": "Members, wishlists, pairs and chats will be deleted. This can't be undone.",
     "deleteConfirm": "To delete the group, type its name: {name}",
-    "delete": "Delete group"
+    "delete": "Delete group",
+    "deleteTitle": "Delete the group “{name}”? This can’t be undone."
   },
   "groupNav": {
     "label": "Group sections",

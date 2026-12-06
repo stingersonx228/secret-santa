@@ -6,17 +6,19 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useErrorText } from "@/components/useErrorText";
 import { createClient } from "@/lib/supabase/client";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 /** Демо общее для всех гостей: любой демо-герой может вернуть его в исходное состояние (не чаще раза в минуту). */
 export function DemoBanner() {
   const t = useTranslations("groups");
   const errorText = useErrorText();
+  const [confirm, confirmDialog] = useConfirm();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const reset = async () => {
-    if (pending || !window.confirm(t("demoResetConfirm"))) return;
+    if (pending || !(await confirm({ title: t("demoResetConfirm"), confirmLabel: t("demoReset") }))) return;
     setPending(true);
     setError(null);
     const { error: rpcError } = await createClient().rpc("reset_demo");
@@ -29,6 +31,7 @@ export function DemoBanner() {
 
   return (
     <div className="mx-auto mt-1 flex w-full max-w-3xl flex-col gap-2 px-4 sm:px-6">
+      {confirmDialog}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-night-high/70 py-1.5 pr-1.5 pl-4 ring-1 ring-wire">
         <p className="min-w-0 flex-1 text-sm text-frost">{t("demoBanner")}</p>
         <Button variant="ghost" className="min-h-10 shrink-0 px-3 text-sm" loading={pending} onClick={reset}>

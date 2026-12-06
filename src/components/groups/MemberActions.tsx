@@ -6,18 +6,21 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useErrorText } from "@/components/useErrorText";
 import { createClient } from "@/lib/supabase/client";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 /** Действия организатора над участником: исключить (до жеребьёвки) и сделать организатором. */
 export function MemberActions({ groupId, memberId, name, canRemove }: { groupId: string; memberId: string; name: string; canRemove: boolean }) {
   const t = useTranslations("groups");
   const errorText = useErrorText();
+  const [confirm, confirmDialog] = useConfirm();
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const run = async (kind: "remove" | "transfer") => {
     const question = kind === "remove" ? t("confirmRemove", { name }) : t("confirmTransfer", { name });
-    if (!window.confirm(question)) return;
+    const ok = await confirm({ title: question, confirmLabel: kind === "remove" ? t("remove") : t("makeOrganizer"), danger: kind === "remove" });
+    if (!ok) return;
     setPending(kind);
     setError(null);
     const supabase = createClient();
@@ -31,6 +34,7 @@ export function MemberActions({ groupId, memberId, name, canRemove }: { groupId:
 
   return (
     <div className="flex flex-col items-end gap-1">
+      {confirmDialog}
       <div className="flex gap-1">
         <Button variant="ghost" className="min-h-10 px-3 text-sm" loading={pending === "transfer"} onClick={() => run("transfer")}>{t("makeOrganizer")}</Button>
         {canRemove ? <Button variant="ghost" className="min-h-10 px-3 text-sm text-berry" loading={pending === "remove"} onClick={() => run("remove")}>{t("remove")}</Button> : null}

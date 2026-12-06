@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { useErrorText } from "@/components/useErrorText";
 import { errorCode } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 type Props = {
   userId: string;
@@ -21,6 +22,7 @@ type Props = {
 export function AccountActions({ userId, groupNames, ownedGroupIds, isDemo }: Props) {
   const t = useTranslations("profile");
   const errorText = useErrorText();
+  const [confirm, confirmDialog] = useConfirm();
   const router = useRouter();
   const [pending, setPending] = useState<"logout" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export function AccountActions({ userId, groupNames, ownedGroupIds, isDemo }: Pr
       return setError(errorText({ message: "OWNER_MUST_TRANSFER" }));
     }
     if (isDemo) return setError(errorText({ message: "DEMO_ACCOUNT" }));
-    if (!window.confirm(t("deleteConfirm"))) return;
+    if (!(await confirm({ title: t("deleteConfirm"), confirmLabel: t("delete"), danger: true }))) return;
     setPending("delete");
     const supabase = createClient();
     // Контракт 1.10: файлы аватара клиент удаляет сам и до delete_my_account (после него прав на папку может не быть).
@@ -74,6 +76,7 @@ export function AccountActions({ userId, groupNames, ownedGroupIds, isDemo }: Pr
 
   return (
     <div className="flex flex-col gap-4">
+      {confirmDialog}
       <Button variant="secondary" className="self-start" loading={pending === "logout"} onClick={logout}>{t("logout")}</Button>
       <div className="flex flex-col gap-2 border-t border-line pt-4">
         <h2 className="text-xl font-bold text-berry">{t("deleteTitle")}</h2>

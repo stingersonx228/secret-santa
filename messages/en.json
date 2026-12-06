@@ -197,7 +197,8 @@
     "demoTitle": "Sign in as…",
     "demoText": "Demo players for reviewers: three ready groups — before the draw, after it and on reveal day. Demo pairs are not secret.",
     "demoFailed": "Demo sign-in is unavailable right now.",
-    "organizer": "organizer"
+    "organizer": "organizer",
+    "joinHint": "Sign in and we'll take you straight back to the group invite."
   },
   "profile": {
     "title": "Profile",

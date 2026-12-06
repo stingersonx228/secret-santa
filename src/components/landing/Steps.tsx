@@ -58,7 +58,7 @@ function JoinDemo({ code, button }: { code: string; button: string }) {
       </div>
       <motion.span
         className="mt-3 flex h-12 items-center justify-center rounded-xl bg-amber font-semibold text-amber-ink"
-        animate={{ scale: pressed ? 0.95 : 1, opacity: typed === code.length ? 1 : 0.45 }}
+        animate={{ scale: pressed ? 0.95 : 1, opacity: typed === code.length ? 1 : 0.7 }}
         transition={{ type: "spring", bounce: 0.4, visualDuration: 0.25 }}
       >
         {button}

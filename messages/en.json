@@ -140,6 +140,17 @@
       "youGive": "You're giving to",
       "lead": "The draw picked your giftee. Only you know the name.",
       "open": "Open the envelope"
+    },
+    "ideas": {
+      "title": "Gift ideas",
+      "lead": "Based on the wishlist, interests and budget. No names are shared.",
+      "cta": "Suggest ideas",
+      "again": "More ideas",
+      "loading": "Thinking…",
+      "sourceAi": "Ideas suggested by AI (Claude) from the wishlist and budget.",
+      "sourceFallback": "Ideas put together from the wishlist and budget.",
+      "failed": "Couldn't come up with ideas. Try again.",
+      "rateLimited": "Too many requests. Wait a couple of minutes."
     }
   },
   "home": {

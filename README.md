@@ -207,7 +207,7 @@ docs/CONTRACT.md      контракт фронта и бэка: сущност�
 
 | Что | Команда | Результат последнего прогона |
 |---|---|---|
-| Unit-тесты (vitest): ИИ-фолбэк, unfurl и SSRF, Telegram, i18n, складчина, компоненты | `pnpm test` | 124 passed |
+| Unit-тесты (vitest): ИИ-фолбэк, unfurl и SSRF, Telegram, i18n, складчина, компоненты | `pnpm test` | 126 passed |
 | Права и анонимность на встроенном Postgres с ролями Supabase, все миграции с нуля | `pnpm test:db` | 11 сценариев, 70 проверок, все зелёные |
 | Playwright против прода: полный цикл группы, жеребьёвка, чат по Realtime на двух устройствах, «Что видит организатор», благодарность с фото, i18n | `E2E_BASE_URL=https://secret-santa-tau-liard.vercel.app pnpm e2e` | 14 passed, 2 пропущены намеренно (тесты, которые пишут в прод, идут только в проекте mobile) |
 | Линт и типы | `pnpm lint && pnpm typecheck` | без ошибок |

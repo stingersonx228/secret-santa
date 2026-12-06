@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/Card";
+import { OrganizerView } from "@/components/game/OrganizerView";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { requireUser } from "@/lib/auth";
 import { errorCode } from "@/lib/errors";
@@ -62,6 +63,8 @@ export default async function ProgressPage({ params }: PageProps<"/groups/[group
           <p className="font-semibold text-gold-text">{t("progress.complete")}</p>
         </div>
       )}
+
+      <OrganizerView supabase={supabase} groupId={groupId} total={total} />
     </div>
   );
 }

@@ -123,7 +123,9 @@
   "nav": {
     "groups": "My groups",
     "profile": "Profile",
-    "login": "Sign in"
+    "login": "Sign in",
+    "notifications": "Notifications",
+    "notificationsUnread": "Notifications, {count} unread"
   },
   "auth": {
     "title": "Sign in",
@@ -343,5 +345,12 @@
     "RATE_LIMITED": "Too fast. Please wait a moment.",
     "DEMO_ACCOUNT": "The demo account can't be deleted. Sign in with your own email.",
     "UNKNOWN": "Something went wrong. Please try again."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "emptyTitle": "All quiet for now",
+    "emptyText": "Draw news, messages from your Santa and gift-day reminders will show up here.",
+    "markAll": "Mark all as read",
+    "unread": "Unread"
   }
 }

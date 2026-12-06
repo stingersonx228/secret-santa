@@ -170,7 +170,7 @@
 .garland--finale .garland-bulb .garland-bulb__glow,
 .garland--finale .garland-bulb .garland-bulb__glass {
   animation: bulb-light-up 700ms var(--ease-out-soft) both;
-  animation-delay: calc(var(--bulb-index) * 120ms);
+  animation-delay: calc(var(--finale-delay, 0ms) + var(--bulb-index) * 120ms);
 }
 
 @keyframes bulb-pulse {

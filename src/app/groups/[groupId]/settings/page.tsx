@@ -9,7 +9,7 @@ export default async function SettingsPage({ params }: PageProps<"/groups/[group
   const { groupId } = await params;
   const { supabase } = await requireUser(`/groups/${groupId}/settings`);
   const [{ data: group }, { data: mine }] = await Promise.all([
-    supabase.from("groups").select("id, name, budget_amount, budget_currency, draw_at, exchange_at, status").eq("id", groupId).maybeSingle(),
+    supabase.from("groups").select("id, name, budget_amount, budget_currency, draw_at, exchange_at, status, hide_recipient").eq("id", groupId).maybeSingle(),
     supabase.rpc("get_my_groups"),
   ]);
   const te = await getTranslations("errors");

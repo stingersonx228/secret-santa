@@ -43,7 +43,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
         myWishlistFilled={myWishlistFilled}
         drawAt={group.draw_at}
         exchangeAt={group.exchange_at}
-        giftee={assignment ? { name: assignment.receiver_display_name, bought: assignment.bought } : null}
+        giftee={assignment ? { name: assignment.recipient_hidden ? null : assignment.receiver_display_name ?? "?", bought: assignment.bought } : null}
       />
 
       <GroupGarland members={members} drawn={!open} />

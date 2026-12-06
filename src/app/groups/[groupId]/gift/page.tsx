@@ -12,7 +12,8 @@ import { ThanksCard } from "@/components/game/ThanksCard";
 import { signedThanksPhoto } from "@/lib/storage/thanksPhoto";
 import { requireUser } from "@/lib/auth";
 import { errorCode } from "@/lib/errors";
-import { AlertIcon, ChatIcon, GiftIcon } from "@/components/icons";
+import { AlertIcon, ChatIcon, GiftIcon, LockIcon } from "@/components/icons";
+import { getRecipientWishlist } from "@/lib/recipientWishlist";
 import { WishlistItemView } from "@/components/wishlist/WishlistItemView";
 
 export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/gift">) {
@@ -29,22 +30,18 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
     return <StateMessage icon={<GiftIcon className="size-6" />} title={t("gift.noAssignmentTitle")} text={t("gift.noAssignmentText")} />;
   }
 
-  const memberId = assignment.receiver_member_id;
-  const [{ data: wishlist }, { data: items }, { data: groups }, { data: thanks }] = await Promise.all([
-    supabase.from("wishlists").select("do_not_gift, sizes").eq("member_id", memberId).maybeSingle(),
-    supabase
-      .from("wishlist_items")
-      .select("id, title, comment, url, price_text, image_url, price, currency, brand, specs")
-      .eq("member_id", memberId)
-      .order("position")
-      .order("created_at"),
+  // «Двойная тайна»: до дня вручения ни имени, ни id получателя; вишлист и чат через RPC без id людей.
+  const hidden = assignment.recipient_hidden;
+  const [wishlist, { data: groups }, { data: thanks }] = await Promise.all([
+    getRecipientWishlist(supabase, groupId),
     supabase.rpc("get_my_groups"),
     supabase.from("thanks").select("body, photo_path, updated_at").eq("chat_id", assignment.chat_id).maybeSingle(),
   ]);
   const thanksPhoto = await signedThanksPhoto(supabase, thanks?.photo_path ?? null, thanks?.updated_at);
   const group = groups?.find((g) => g.group_id === groupId);
   const budget = group ? { amount: Number(group.budget_amount), currency: group.budget_currency } : null;
-  const hasItems = !!items && items.length > 0;
+  const items = wishlist?.items ?? [];
+  const hasItems = items.length > 0;
 
   // Конверт показываем, пока его не вскрыли на этом устройстве (cookie ставит сам конверт).
   const sealed = !(await cookies()).has(`env_${assignment.chat_id}`);
@@ -53,13 +50,26 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
     <>
       {thanks ? <ThanksCard body={thanks.body} photoUrl={thanksPhoto} /> : null}
       <Card className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <Avatar name={assignment.receiver_display_name} url={assignment.receiver_avatar_url} size="lg" />
-          <div>
-            <p className="text-sm text-muted">{t("gift.toLabel")}</p>
-            <p className="font-display text-2xl font-bold text-ink">{assignment.receiver_display_name}</p>
+        {hidden ? (
+          <div className="flex items-center gap-3">
+            <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-night-high text-amber ring-1 ring-amber/40">
+              <LockIcon className="size-6" />
+            </span>
+            <div>
+              <p className="text-sm text-muted">{t("gift.toLabel")}</p>
+              <p className="font-display text-2xl font-bold text-ink">{t("gift.hiddenName")}</p>
+              <p className="text-sm text-muted">{t("gift.hiddenText")}</p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex items-center gap-3">
+            <Avatar name={assignment.receiver_display_name} url={assignment.receiver_avatar_url} size="lg" />
+            <div>
+              <p className="text-sm text-muted">{t("gift.toLabel")}</p>
+              <p className="font-display text-2xl font-bold text-ink">{assignment.receiver_display_name}</p>
+            </div>
+          </div>
+        )}
         <BoughtToggle groupId={groupId} bought={assignment.bought} />
         <Link href={`/groups/${groupId}/chat/${assignment.chat_id}`} className={buttonClasses("secondary")}>
           <ChatIcon aria-hidden className="size-5" />
@@ -84,10 +94,10 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
 
       <GiftIdeas groupId={groupId} />
 
-      {wishlist?.do_not_gift ? (
+      {wishlist?.doNotGift ? (
         <Card>
           <p className="mb-1 text-sm text-muted">{t("gift.doNotGift")}</p>
-          <p className="break-words whitespace-pre-wrap text-ink">{wishlist.do_not_gift}</p>
+          <p className="break-words whitespace-pre-wrap text-ink">{wishlist.doNotGift}</p>
         </Card>
       ) : null}
 
@@ -101,7 +111,12 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
   );
 
   return sealed ? (
-    <EnvelopeReveal chatId={assignment.chat_id} name={assignment.receiver_display_name ?? "?"}>
+    <EnvelopeReveal
+      chatId={assignment.chat_id}
+      name={hidden ? t("envelope.hiddenName") : assignment.receiver_display_name ?? "?"}
+      kicker={hidden ? t("envelope.hiddenKicker") : undefined}
+      lead={hidden ? t("envelope.hiddenLead") : undefined}
+    >
       {content}
     </EnvelopeReveal>
   ) : (

@@ -38,6 +38,7 @@ export default async function ChatPage({ params }: PageProps<"/groups/[groupId]/
       groupId={groupId}
       myRole={myRole}
       peerName={myRole === "santa" ? assignment?.receiver_display_name ?? null : null}
+      peerHidden={myRole === "santa" && !!assignment?.recipient_hidden}
       initialMessages={(latest ?? []).reverse()}
     />
   );

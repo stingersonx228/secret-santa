@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
+import { LockIcon } from "@/components/icons";
 import { DemoBanner } from "@/components/groups/DemoBanner";
 import { GroupNav } from "@/components/groups/GroupNav";
 import { SandboxBanner } from "@/components/groups/SandboxBanner";
@@ -13,7 +14,7 @@ const isPast = (iso: string) => new Date(iso).getTime() <= Date.now();
 export default async function GroupLayout({ children, params }: LayoutProps<"/groups/[groupId]">) {
   const { groupId } = await params;
   const { supabase } = await requireUser(`/groups/${groupId}`);
-  const { data: groupRow } = await supabase.from("groups").select("owner_id, is_sandbox").eq("id", groupId).maybeSingle();
+  const { data: groupRow } = await supabase.from("groups").select("owner_id, is_sandbox, hide_recipient").eq("id", groupId).maybeSingle();
   const isSandbox = groupRow?.is_sandbox ?? false;
   // Баннер сброса только в демо-группах (владелец — демо-герой), а не во всех группах демо-аккаунта.
   // Пробная группа демо-героя личная: там свой баннер.
@@ -34,6 +35,14 @@ export default async function GroupLayout({ children, params }: LayoutProps<"/gr
         <>
           <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-2 sm:px-6">
             <WoodTitle kicker={group.status === "drawn" ? t("statusDrawn") : t("statusOpen")}>{group.name}</WoodTitle>
+            {groupRow?.hide_recipient ? (
+              <p className="mt-2 flex">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-night-raised px-3 py-1 text-sm font-semibold text-amber ring-1 ring-amber/40">
+                  <LockIcon aria-hidden className="size-4" />
+                  {t("secretBadge")}
+                </span>
+              </p>
+            ) : null}
           </div>
           {isDemo ? <DemoBanner /> : null}
           {isSandbox ? (

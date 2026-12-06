@@ -12,7 +12,7 @@ export async function SiteHeader() {
         <span className="grid size-10 place-items-center rounded-full bg-night-high text-amber">
           <GiftIcon className="size-5" aria-hidden />
         </span>
-        <span className="font-display text-xl font-bold">{t("appName")}</span>
+        <span className="sr-only font-display text-xl font-bold whitespace-nowrap sm:not-sr-only">{t("appName")}</span>
       </Link>
       <nav className="flex items-center gap-1">
         <Link href="/login" className="min-h-12 rounded-full px-3 py-3 text-sm font-semibold text-snow hover:bg-night-high">{tn("login")}</Link>

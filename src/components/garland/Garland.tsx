@@ -100,7 +100,7 @@ export function Garland({
             <span
               key={bulb.id}
               className={cn(
-                "px-1 text-center text-xs leading-tight sm:text-sm",
+                "min-w-0 truncate px-1 text-center text-xs leading-tight sm:text-sm",
                 bulb.state === "off" && !finale ? "text-frost" : "text-snow",
               )}
             >

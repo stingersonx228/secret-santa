@@ -208,6 +208,58 @@ export type Database = {
           },
         ]
       }
+      group_invites: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          email: string
+          email_sent_at: string | null
+          group_id: string
+          id: string
+          joined_at: string | null
+          joined_member_id: string | null
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          email: string
+          email_sent_at?: string | null
+          group_id: string
+          id?: string
+          joined_at?: string | null
+          joined_member_id?: string | null
+          name?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          email_sent_at?: string | null
+          group_id?: string
+          id?: string
+          joined_at?: string | null
+          joined_member_id?: string | null
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_invites_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_invites_joined_member_id_fkey"
+            columns: ["joined_member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       groups: {
         Row: {
           budget_amount: number
@@ -574,6 +626,17 @@ export type Database = {
           small_group_warning: boolean
         }[]
       }
+      get_group_invites: {
+        Args: { p_group_id: string }
+        Returns: {
+          created_at: string
+          email: string
+          invite_id: string
+          joined_at: string | null
+          name: string
+          status: string
+        }[]
+      }
       get_group_members: {
         Args: { p_group_id: string }
         Returns: {
@@ -661,6 +724,16 @@ export type Database = {
           as_santa: number
         }[]
       }
+      import_group_invites: {
+        Args: { p_group_id: string; p_text: string }
+        Returns: {
+          added: number
+          already_invited: number
+          already_member: number
+          duplicates: number
+          errors: Json
+        }[]
+      }
       join_group: {
         Args: { p_code: string }
         Returns: {
@@ -679,6 +752,7 @@ export type Database = {
       mark_chat_read: { Args: { p_chat_id: string }; Returns: undefined }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
       remove_exclusion: { Args: { p_set_id: string }; Returns: undefined }
+      remove_group_invite: { Args: { p_invite_id: string }; Returns: undefined }
       remove_member: {
         Args: { p_group_id: string; p_member_id: string }
         Returns: undefined

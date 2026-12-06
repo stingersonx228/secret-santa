@@ -74,9 +74,12 @@ export function GroupNav({ groupId, status, role, hasAssignment, unreadGift = 0,
               >
                 {label}
                 {unread > 0 && !active ? (
-                  <span className="ml-1.5 grid min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-amber-ink">
-                    {unread > 99 ? "99+" : unread}
-                  </span>
+                  <>
+                    <span aria-hidden className="ml-1.5 grid min-w-5 place-items-center rounded-full bg-berry px-1 text-xs font-bold text-amber-ink">
+                      {unread > 99 ? "99+" : unread}
+                    </span>
+                    <span className="sr-only">, {t("unread", { count: unread })}</span>
+                  </>
                 ) : null}
               </Link>
             </li>

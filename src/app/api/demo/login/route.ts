@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 
 import type { Database } from "../../../../../supabase/database.types";
+import { serverCookieOptions } from "@/lib/supabase/cookieOptions";
 
 // Демо-вход «Войти как…» (контракт §5.1). Пароль демо-аккаунтов живёт только на сервере.
 // service_role здесь не нужен: обычный вход по паролю, дальше те же RLS, что у всех.
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest) {
     env.data.NEXT_PUBLIC_SUPABASE_URL,
     env.data.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
+      cookieOptions: serverCookieOptions,
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll: (toSet) => {

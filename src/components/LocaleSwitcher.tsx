@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useRef, useTransition, type KeyboardEvent } from "react";
 import { setLocale } from "@/i18n/actions";
 import { locales, type Locale } from "@/i18n/config";
 import { cn } from "./ui/cn";
@@ -15,8 +15,23 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
+  const buttons = useRef<Array<HTMLButtonElement | null>>([]);
+
+  // Радиогруппа по стандарту: в обходе Tab одна кнопка, выбор стрелками.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    // Шаг от кнопки в фокусе, а не от текущего языка: пока прошлый выбор применяется, current ещё старый.
+    const focused = buttons.current.findIndex((b) => b === document.activeElement);
+    const from = focused === -1 ? locales.indexOf(current as Locale) : focused;
+    const index = (from + step + locales.length) % locales.length;
+    buttons.current[index]?.focus();
+    choose(locales[index]);
+  };
+
   const choose = (locale: Locale) => {
-    if (locale === current || pending) return;
+    if (locale === current) return;
     startTransition(async () => {
       const result = await setLocale(locale);
       if (result.ok) router.refresh();
@@ -28,14 +43,19 @@ export function LocaleSwitcher({ className }: { className?: string }) {
       role="radiogroup"
       aria-label={t("label")}
       aria-busy={pending || undefined}
+      onKeyDown={onKeyDown}
       className={cn("inline-flex rounded-full bg-night-raised p-1 ring-1 ring-wire", className)}
     >
-      {locales.map((locale) => {
+      {locales.map((locale, index) => {
         const active = locale === current;
         return (
           <button
             key={locale}
+            ref={(el) => {
+              buttons.current[index] = el;
+            }}
             type="button"
+            tabIndex={active ? 0 : -1}
             role="radio"
             aria-checked={active}
             aria-label={t(locale)}

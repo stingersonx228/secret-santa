@@ -147,6 +147,7 @@ export function RevealPanel({ groupId, exchangeAt, exchangeAtLabel, myMemberId, 
             >
               <span className="flex-1 truncate font-semibold text-ink">{r.giver_display_name ?? "?"}</span>
               <ArrowRightIcon aria-hidden className="size-4 shrink-0 text-amber" />
+              <span className="sr-only">{t("reveal.gives")}</span>
               <span className="flex-1 truncate text-right text-ink">{r.receiver_display_name ?? "?"}</span>
             </li>
           ))}

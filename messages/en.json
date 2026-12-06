@@ -101,7 +101,8 @@
       "confirm": "Reveal your pair? The whole group will see it, and it can't be undone.",
       "notYet": "Revealing opens on {date}.",
       "yourSantaHidden": "Your Santa hasn't revealed yet.",
-      "nobodyYet": "Nobody has revealed yet."
+      "nobodyYet": "Nobody has revealed yet.",
+      "gives": "gives to"
     },
     "thanks": {
       "title": "Thank your Santa",
@@ -294,7 +295,8 @@
     "demoBanner": "Shared demo group: every guest sees it.",
     "demoReset": "Reset demo",
     "demoResetConfirm": "Restore all demo groups to their original state? Everyone currently in the demo will see it.",
-    "bulbDrawn": "{name}: in the game, pair assigned"
+    "bulbDrawn": "{name}: in the game, pair assigned",
+    "drawnAt": "Draw held"
   },
   "groupForm": {
     "titleNew": "New group",
@@ -318,7 +320,8 @@
     "deleteText": "Members, wishlists, pairs and chats will be deleted. This can't be undone.",
     "deleteConfirm": "To delete the group, type its name: {name}",
     "delete": "Delete group",
-    "deleteTitle": "Delete the group “{name}”? This can’t be undone."
+    "deleteTitle": "Delete the group “{name}”? This can’t be undone.",
+    "drawnAt": "Draw held"
   },
   "groupNav": {
     "label": "Group sections",
@@ -330,7 +333,8 @@
     "santa": "My Santa",
     "progress": "Progress",
     "reveal": "Reveal",
-    "settings": "Settings"
+    "settings": "Settings",
+    "unread": "unread: {count}"
   },
   "wishlist": {
     "title": "My wishlist",

@@ -299,7 +299,8 @@ export function Features({ copy }: { copy: FeaturesCopy }) {
         </Card>
         <Card className="flex flex-col gap-8 lg:col-span-3" delay={0.04}>
           <CardText title={copy.draw.title} text={copy.draw.text} />
-          <DrawDemo copy={copy.draw} />
+          {/* key: при смене языка демо пересоздаётся, иначе в состоянии оставались имена прежнего языка. */}
+          <DrawDemo key={copy.draw.names.join("|")} copy={copy.draw} />
         </Card>
         <Card className="grid gap-8 sm:grid-cols-[1fr_1fr] sm:items-center lg:col-span-3" delay={0.12}>
           <CardText title={copy.reveal.title} text={copy.reveal.text} />

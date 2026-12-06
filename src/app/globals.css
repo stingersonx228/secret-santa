@@ -5,7 +5,7 @@
  * Ночь в зимнем лесу; свет даёт гирлянда-«роса», намотанная на текст (DECISIONS 2026-12-05).
  * Поверхности светлее фона, с синим отливом леса из AppBackdrop: карточки отделяются от ночи.
  * Все пары текст/фон проверены на контраст WCAG AA (≥ 4.5:1): snow/raised 12.7, frost/raised 7.3,
- * frost/high 6.1, ink-dim/raised 4.6, amber/raised 8.2, gold-text/gold-soft 8.4,
+ * frost/high 6.1, ink-dim/raised 4.8, amber/raised 8.2, gold-text/gold-soft 8.4,
  * pine/pine-soft 6.3, berry/berry-soft 5.1.
  */
 @theme {

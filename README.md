@@ -47,6 +47,7 @@
 | Анонимность, в том числе через API | RLS на всех таблицах, RPC `get_my_assignment` / `get_santa_chat` | тесты 1–4, 6, 8 и дифференциальный тест (ниже) |
 | Анонимный чат | `src/components/game/ChatPanel.tsx`, RPC `send_message`, Realtime только на `messages` | `supabase/tests/chat.mjs`: в ответах получателя нет id дарителя; `e2e/chat.spec.ts`: сообщение Санты приходит на второе устройство по Realtime без перезагрузки |
 | Статусы и прогресс без имён | RPC `set_bought`, `set_received`, `get_group_progress` | `chat.mjs`: получатель не видит «куплен», организатор получает только числа |
+| Блок «Что видит организатор» | `src/components/game/OrganizerView.tsx` на вкладке «Прогресс»: живые запросы к `assignments`, `messages`, `wishlist_items` и `get_group_progress` с токеном организатора, ответы как есть | `e2e/organizer-view.spec.ts`: на проде ноль чужих строк |
 | Уведомления | таблица `notifications` + триггеры, письма через Mailjet (pg_cron раз в минуту), лента `/notifications` | `supabase/tests/notifications.mjs` |
 | Раскрытие в день вручения | RPC `reveal_my_pair`, `get_reveals`, `src/app/groups/[groupId]/reveal` | тест 8 в `reveal-delete.mjs` |
 | Удаление аккаунта, минимум персональных данных | RPC `delete_my_account`, `src/components/profile/AccountActions.tsx` | тест 9 в `reveal-delete.mjs`: до и после жеребьёвки, группа продолжает работать |

@@ -117,6 +117,20 @@
       "photoInvalid": "Pick an image up to 15 MB.",
       "photoFailed": "Couldn't upload the photo. Try another one or send without it.",
       "receivedTitle": "You got a thank-you"
+    },
+    "orgView": {
+      "title": "What the organizer sees",
+      "lead": "Pairs live only in the database. Below are the queries an organizer could run from developer tools, executed right now with your access. Responses are shown as they are.",
+      "pairs": "All pairs in the group ({total} members)",
+      "rows": "rows returned: {count}",
+      "messages": "Messages in other pairs' chats",
+      "wishlists": "Other members' wishlists, except your giftee's",
+      "foreign": "foreign rows available: {count}",
+      "progress": "Group progress",
+      "numbersOnly": "just three numbers, no names",
+      "raw": "Raw server response",
+      "proof": "Automated tests check the same: two different draws for the same people must look identical to each person, except for their own pair.",
+      "proofLink": "differential test"
     }
   },
   "home": {

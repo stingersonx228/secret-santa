@@ -69,7 +69,7 @@ export function GroupNav({ groupId, status, role, hasAssignment, unreadGift = 0,
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-12 shrink-0 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap transition-colors",
+                  "relative flex min-h-12 shrink-0 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap transition-colors",
                   active ? "border-pine text-pine" : "border-transparent text-muted hover:text-pine",
                 )}
               >

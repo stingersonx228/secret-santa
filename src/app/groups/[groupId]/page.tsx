@@ -69,7 +69,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
           <p className="text-muted">{t("inviteText")}</p>
           <InviteShare code={group.invite_code} />
           {organizer ? (
-            <Link href={`/groups/${groupId}/invites`} className="self-start font-semibold text-pine underline underline-offset-4">{t("inviteImportLink")}</Link>
+            <Link href={`/groups/${groupId}/invites`} className="-my-2 inline-flex min-h-10 items-center self-start font-semibold text-pine underline underline-offset-4">{t("inviteImportLink")}</Link>
           ) : null}
         </Card>
       ) : null}

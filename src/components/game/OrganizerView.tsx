@@ -73,9 +73,10 @@ export async function OrganizerView({ supabase, groupId, total }: { supabase: Su
           </li>
         ))}
       </ul>
-      <details className="rounded-xl bg-night-high/60 px-4 py-3 ring-1 ring-wire">
-        <summary className="cursor-pointer text-sm font-semibold text-snow">{t("orgView.raw")}</summary>
-        <div className="mt-3 flex flex-col gap-3 text-xs">
+      {/* Отступы на summary, а не на details: кликабельна вся плашка, а не строка текста высотой 20 px. */}
+      <details className="rounded-xl bg-night-high/60 ring-1 ring-wire">
+        <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-semibold text-snow">{t("orgView.raw")}</summary>
+        <div className="flex flex-col gap-3 px-4 pb-3 text-xs">
           <div>
             <p className="mb-1 font-mono text-frost">select * from assignments where group_id = …</p>
             <pre className="overflow-x-auto rounded-lg bg-night p-3 text-snow">{short(pairs ?? [])}</pre>

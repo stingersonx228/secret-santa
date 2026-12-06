@@ -24,7 +24,7 @@ export default async function InvitesPage({ params }: PageProps<"/groups/[groupI
   return (
     <>
       <div>
-        <Link href={`/groups/${groupId}`} className="text-sm font-semibold text-pine underline underline-offset-4">{t("back")}</Link>
+        <Link href={`/groups/${groupId}`} className="-my-2.5 inline-flex min-h-10 items-center text-sm font-semibold text-pine underline underline-offset-4">{t("back")}</Link>
         <h2 className="mt-2 text-2xl font-bold text-ink">{t("title")}</h2>
         <p className="mt-1 text-muted">{t("lead")}</p>
       </div>

@@ -9,7 +9,16 @@ import { useErrorText } from "@/components/useErrorText";
 import { errorCode } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
 
-export function AccountActions({ userId, groupNames }: { userId: string; groupNames: Record<string, string> }) {
+type Props = {
+  userId: string;
+  groupNames: Record<string, string>;
+  /** Группы, где я организатор: удаление невозможно, пока роль не передана или группа не удалена. */
+  ownedGroupIds: string[];
+  /** Демо-аккаунт удалить нельзя, его аватар трогать не надо. */
+  isDemo: boolean;
+};
+
+export function AccountActions({ userId, groupNames, ownedGroupIds, isDemo }: Props) {
   const t = useTranslations("profile");
   const errorText = useErrorText();
   const router = useRouter();
@@ -25,23 +34,32 @@ export function AccountActions({ userId, groupNames }: { userId: string; groupNa
   };
 
   const remove = async () => {
-    if (!window.confirm(t("deleteConfirm"))) return;
-    setPending("delete");
     setError(null);
     setOwnedGroups([]);
+    // Сначала то, что сервер всё равно отклонит, чтобы не удалить фото у аккаунта, который останется.
+    if (ownedGroupIds.length > 0) {
+      setOwnedGroups(ownedGroupIds);
+      return setError(errorText({ message: "OWNER_MUST_TRANSFER" }));
+    }
+    if (isDemo) return setError(errorText({ message: "DEMO_ACCOUNT" }));
+    if (!window.confirm(t("deleteConfirm"))) return;
+    setPending("delete");
     const supabase = createClient();
-    const { data, error: err } = await supabase.rpc("delete_my_account");
-    void data;
+    // Контракт 1.10: файлы аватара клиент удаляет сам и до delete_my_account (после него прав на папку может не быть).
+    const { data: files } = await supabase.storage.from("avatars").list(userId);
+    if (files?.length) {
+      await supabase.storage.from("avatars").remove(files.map((f) => `${userId}/${f.name}`));
+      await supabase.from("profiles").update({ avatar_url: null }).eq("id", userId);
+    }
+    const { error: err } = await supabase.rpc("delete_my_account");
     if (err) {
       setPending(null);
       if (errorCode(err) === "OWNER_MUST_TRANSFER") {
         try { setOwnedGroups(JSON.parse(err.details ?? "[]")); } catch { setOwnedGroups([]); }
       }
+      router.refresh();
       return setError(errorText(err));
     }
-    // Аккаунта уже нет; файлы аватара удаляем по возможности (контракт 1.10), потом выходим.
-    const { data: files } = await supabase.storage.from("avatars").list(userId);
-    if (files?.length) await supabase.storage.from("avatars").remove(files.map((f) => `${userId}/${f.name}`));
     await supabase.auth.signOut();
     router.replace("/");
     router.refresh();

@@ -83,9 +83,9 @@ export function WishlistEditor({ memberId, doNotGift, sizes, items }: { memberId
             {items.map((item) => (
               <li key={item.id} className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="font-semibold text-ink">{item.title}</p>
+                  <p className="font-semibold break-words text-ink">{item.title}</p>
                   {item.price_text ? <p className="text-sm text-muted">{item.price_text}</p> : null}
-                  {item.comment ? <p className="text-sm text-muted">{item.comment}</p> : null}
+                  {item.comment ? <p className="text-sm break-words whitespace-pre-wrap text-muted">{item.comment}</p> : null}
                   {item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className="block truncate text-sm font-semibold text-pine underline">{item.url}</a> : null}
                 </div>
                 <Button variant="ghost" className="min-h-10 px-3 text-sm text-berry" loading={busyId === item.id} onClick={() => removeItem(item.id)}>{t("remove")}</Button>

@@ -30,7 +30,12 @@ export default async function ProfilePage() {
         </Card>
         <Card><LanguagePicker userId={user.id} /></Card>
         <Card>
-          <AccountActions userId={user.id} groupNames={Object.fromEntries((groups ?? []).map((g) => [g.group_id, g.name]))} />
+          <AccountActions
+            userId={user.id}
+            groupNames={Object.fromEntries((groups ?? []).map((g) => [g.group_id, g.name]))}
+            ownedGroupIds={(groups ?? []).filter((g) => g.my_role === "organizer").map((g) => g.group_id)}
+            isDemo={user.email?.endsWith("@demo.santa.test") ?? false}
+          />
         </Card>
         <p className="text-sm text-muted">{t("privacy")}</p>
       </main>

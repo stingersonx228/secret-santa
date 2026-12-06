@@ -44,6 +44,7 @@ export function GroupNav({ groupId, status, role, hasAssignment, unreadGift = 0,
   const tabs: Array<[string, string, boolean, number]> = [
     [base, t("overview"), true, 0],
     [`${base}/wishlist`, t("wishlist"), true, 0],
+    [`${base}/pool`, t("pool"), true, 0],
     [`${base}/exclusions`, t("exclusions"), organizer && !drawn, 0],
     [`${base}/draw`, t("draw"), organizer && !drawn, 0],
     [`${base}/gift`, t("gift"), drawn && hasAssignment, unreadGift],

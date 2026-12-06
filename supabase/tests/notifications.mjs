@@ -28,8 +28,8 @@ export default async function notificationTests(h) {
   const ru = (await feed(h, grp.owner, 'draw_done'))[0];
   h.assert.equal(ru.title, 'Жеребьёвка проведена');
   h.assert.match(ru.body, /«Офис <b>»/);
-  h.assert.equal(ru.link, `/groups/${grp.gid}`);
-  h.log('жеребьёвка: уведомление каждому участнику на его языке (ru/kk/en), со ссылкой на группу');
+  h.assert.equal(ru.link, `/groups/${grp.gid}/gift`);
+  h.log('жеребьёвка: уведомление каждому участнику на его языке (ru/kk/en), со ссылкой на «Кому я дарю»');
 
   // --- чужие уведомления не видны, писать напрямую нельзя
   const outsider = await h.createUser({ email: 'n-out@test.local' });
@@ -52,6 +52,9 @@ export default async function notificationTests(h) {
   h.assert.equal((await feed(h, pair.giver, 'message_to_recipient')).length, 0, 'author notified about own message');
   h.assert.ok(['Тайный Санта написал вам', 'Құпия Санта сізге жазды', 'Your Secret Santa wrote to you'].includes(toRecipient[0].title));
   h.assert.ok(!toRecipient[0].body.includes('Привет'), 'message text leaked into notification');
+  // Ссылка ведёт прямо в чат и содержит только id чата, который получатель и так знает.
+  h.assert.equal(toRecipient[0].link, `/groups/${grp.gid}/chat/${pair.chat_id}`);
+  h.assert.ok(!toRecipient[0].link.includes(pair.giver_member_id) && !toRecipient[0].link.includes(pair.giver), 'giver leaked into link');
   const marked = (await h.asUser(pair.receiver, 'select public.mark_notifications_read($1::uuid[]) n', [[toRecipient[0].id]])).rows[0].n;
   h.assert.equal(marked, 1);
   await send(pair.giver, 'После прочтения');

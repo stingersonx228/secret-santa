@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { RevealPanel } from "@/components/game/RevealPanel";
 import { requireUser } from "@/lib/auth";
@@ -32,6 +32,7 @@ export default async function RevealPage({ params }: PageProps<"/groups/[groupId
       <RevealPanel
         groupId={groupId}
         exchangeAt={group.exchange_at}
+        exchangeAtLabel={(await getFormatter()).dateTime(new Date(group.exchange_at), { dateStyle: "long", timeStyle: "short" })}
         myMemberId={myMemberId ?? null}
         initialAssignment={
           assignment

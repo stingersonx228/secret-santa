@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useNow, useTranslations } from "next-intl";
 import { Garland, type Bulb } from "@/components/garland/Garland";
 import { ArrowRightIcon, GiftIcon, SantaHatIcon } from "@/components/icons";
 import { Avatar } from "@/components/ui/Avatar";
@@ -24,6 +24,8 @@ type Reveal = {
 type Props = {
   groupId: string;
   exchangeAt: string;
+  /** Дата вручения, отформатированная на сервере: ICU в Node и в браузере пишут казахскую дату по-разному. */
+  exchangeAtLabel: string;
   myMemberId: string | null;
   initialAssignment: Assignment | null;
   initialReveals: Reveal[];
@@ -33,11 +35,10 @@ const POLL_MS = 5000;
 // Праздничная гирлянда финала: чисто декоративная, все лампочки загораются волной.
 const FINALE: Bulb[] = Array.from({ length: 7 }, (_, i) => ({ id: `finale-${i}`, label: "", state: "on" }));
 
-export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment, initialReveals }: Props) {
+export function RevealPanel({ groupId, exchangeAt, exchangeAtLabel, myMemberId, initialAssignment, initialReveals }: Props) {
   const t = useTranslations("game");
   const errorText = useErrorText();
   const [confirm, confirmDialog] = useConfirm();
-  const format = useFormatter();
   const now = useNow({ updateInterval: 30_000 });
   const [assignment, setAssignment] = useState(initialAssignment);
   const [reveals, setReveals] = useState(initialReveals);
@@ -93,7 +94,7 @@ export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment
             </Button>
           ) : (
             <p className="rounded-xl bg-gold-soft px-4 py-3 text-sm text-gold-text">
-              {t("reveal.notYet", { date: format.dateTime(new Date(exchangeAt), { dateStyle: "long", timeStyle: "short" }) })}
+              {t("reveal.notYet", { date: exchangeAtLabel })}
             </p>
           )}
           {error ? <p role="alert" className="text-sm text-berry">{error}</p> : null}

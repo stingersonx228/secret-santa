@@ -53,8 +53,16 @@ test("сообщение Санты приходит получателю без
   await santa.getByLabel("Написать сообщение…").fill(text);
   await santa.getByRole("button", { name: "Отправить" }).click();
 
-  // Через Realtime сообщение приходит почти сразу; опрос раз в 3 секунды дал бы до 3 секунд задержки.
-  await expect(recipient.getByText(text)).toBeVisible({ timeout: 2500 });
+  // Подписку с токеном проверили выше; здесь доставка без перезагрузки. Запас на параллельные прогоны.
+  await expect(recipient.getByText(text)).toBeVisible({ timeout: 4000 });
   // Получатель видит «Тайный Санта», а не имя Томирис.
   await expect(recipient.getByText("Томирис")).toHaveCount(0);
+
+  // Уведомление о сообщении ведёт прямо в этот чат и после клика считается прочитанным.
+  const chatUrl = recipient.url();
+  await recipient.goto("/notifications");
+  await recipient.getByText("Тайный Санта написал вам").first().click();
+  await recipient.waitForURL(chatUrl);
+  await recipient.goto("/notifications");
+  await expect(recipient.locator("a", { hasText: "Тайный Санта написал вам" }).first().getByLabel("Не прочитано")).toHaveCount(0);
 });

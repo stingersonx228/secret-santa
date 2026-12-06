@@ -59,7 +59,7 @@ export default async function DrawPage({ params }: PageProps<"/groups/[groupId]/
         </div>
       ) : null}
 
-      {tooFew ? <p className="text-muted">{t("draw.tooFew")}</p> : <DrawPanel groupId={groupId} feasible={check.feasible} />}
+      {tooFew ? <p className="text-muted">{t("draw.tooFew")}</p> : <DrawPanel groupId={groupId} feasible={check.feasible} participants={check.participant_count} />}
     </Card>
   );
 }

@@ -35,7 +35,9 @@
       "tooFew": "The draw needs at least 3 participants. Invite more people.",
       "removeExclusions": "Relax the exclusions to make the draw possible.",
       "editExclusions": "Edit exclusions",
-      "impossibleNoNames": "Pairs can't be formed with the current exclusions."
+      "impossibleNoNames": "Pairs can't be formed with the current exclusions.",
+      "ceremonyMixing": "Shuffling the pairs…",
+      "ceremonyDone": "Pairs are ready!"
     },
     "gift": {
       "title": "My gift",
@@ -132,6 +134,11 @@
       "raw": "Raw server response",
       "proof": "Automated tests check the same: two different draws for the same people must look identical to each person, except for their own pair.",
       "proofLink": "differential test"
+    },
+    "envelope": {
+      "youGive": "You're giving to",
+      "lead": "The draw picked your giftee. Only you know the name.",
+      "open": "Open the envelope"
     }
   },
   "home": {

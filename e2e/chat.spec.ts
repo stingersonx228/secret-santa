@@ -35,6 +35,9 @@ test("сообщение Санты приходит получателю без
   await santa.waitForURL(/\/groups\/[0-9a-f-]{36}$/);
   const groupPath = new URL(santa.url()).pathname;
   await santa.goto(`${groupPath}/gift`);
+  // Первый взгляд на пару: запечатанный конверт, имя открывается после вскрытия.
+  await santa.getByRole("button", { name: "Вскрыть конверт" }).click();
+  await expect(santa.getByText("Дарю", { exact: true })).toBeVisible({ timeout: 6000 });
   const recipientName = (await santa.getByText("Дарю", { exact: true }).locator("xpath=following-sibling::p").innerText()).trim();
   await santa.getByRole("link", { name: "Написать получателю" }).click();
   await expect(santa.getByRole("heading", { name: `Чат с получателем: ${recipientName}` })).toBeVisible();

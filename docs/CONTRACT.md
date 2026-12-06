@@ -48,7 +48,9 @@ Supabase-проект: `secret-santa`, ref `qbqnyujgkdqlrweylwmr`, регион 
 | `DEMO_ACCOUNT` | действие запрещено для общего демо-аккаунта (удаление аккаунта); фронт пишет «Демо-аккаунт удалить нельзя, войдите своей почтой» |
 | `UNFURL_FAILED` | `/api/unfurl` не смог подтянуть товар (магазин закрыт для роботов, не страница товара, таймаут); фронт оставляет ручную форму |
 | `RATE_LIMITED` | слишком частые сообщения (> 20 за минуту в одном чате) |
-| `GROUP_FULL` | в группе уже 500 активных участников (вступление, v1.13); `details` = `500` |
+| `POOL_LOCKED` | складчина уже куплена или отменена: взносы и статус не меняются; `details` = текущий статус |
+| `NOT_POOL_CREATOR` | статус складчины меняет только её создатель (если создатель вышел из группы — организатор) |
+| `GROUP_FULL` | в группе уже 500 активных участников (вступление, v1.14); `details` = `500` |
 
 ---
 
@@ -183,6 +185,7 @@ Bucket `avatars` (на проде), публичное чтение, запис�
 | assignments | — | раскрытые пары | раскрытые пары | **своя пара** | — (до раскрытия) |
 | chats | — | — | — | свой чат | свой чат |
 | messages | — | — | — | свой чат | свой чат |
+| pools / pool_contributions | — | читать сборы группы, **кроме сборов для себя** | = участник | = участник | **не видит сбор для себя** |
 | служебные | — | — | — | — | — |
 
 ---
@@ -298,11 +301,28 @@ supabase.channel(`chat:${chatId}`)
 или `422 { error: 'UNFURL_FAILED', reason }`, `401 NOT_AUTHENTICATED`, `400 VALIDATION_FAILED`, `429 RATE_LIMITED` (20 запросов за 10 минут).
 В базу маршрут не пишет: карточку сохраняет участник обычным `insert` в `wishlist_items`.
 - Порядок извлечения: JSON-LD `Product` → microdata → OpenGraph. Голый `<title>` не берётся (заглушки антибота). Цена 0 не цена.
-- Wildberries: страница закрыта антиботом, берём открытый JSON карточки с CDN `basket-NN.wbbasket.ru` (имя, бренд, фото, характеристики; цены там нет). Ozon закрыт антиботом: честный `UNFURL_FAILED`. Kaspi отдаёт полную разметку обычным IP, но серверам дата-центров (Vercel iad1, AWS Frankfurt: проверено 06.12) отвечает `429` со страницей антибота; обходить не будем, на проде Kaspi уходит в ручную форму.
+- Wildberries: страница закрыта антиботом, берём открытый JSON карточки с CDN `basket-NN.wbbasket.ru` (имя, бренд, фото, характеристики; цены там нет). Ozon закрыт антиботом: честный `UNFURL_FAILED`. Kaspi отдаёт полную разметку обычным IP, но серверам дата-центров (Vercel iad1, AWS Frankfurt: проверено 06.12) отвечает `429` со страницей антибота; поэтому для Kaspi (и только для него) после неудачного прямого запроса страница берётся через публичный ридер r.jina.ai (`X-Return-Format: html`, таймаут 12 с); наружу уходит только ссылка на товар.
 - Защита: только http(s) на портах 80/443, без логина в URL; адрес проверяется при соединении (после DNS и на каждом редиректе, ≤ 3) и для IP прямо в ссылке; закрыты приватные, локальные, служебные IPv4/IPv6 и IPv6 с вложенным IPv4. 5 секунд на всё, ≤ 2 МБ после распаковки, только `text/html` (или JSON для WB). Картинку не проксируем.
 - Код: `src/lib/unfurl/*`, тесты рядом.
 
-### 3.11 Бонус «Корпоративный режим» (v1.13)
+
+### 3.11 Бонус «Групповая складчина» (v1.13)
+Участники группы скидываются на один крупный подарок. Реальных платежей и реквизитов нет: обещанная сумма, отметка «перевёл» и статус сбора. С парами Тайного Санты не связана. Доступна и до, и после жеребьёвки.
+Таблицы (запись только через RPC, `select` по RLS):
+- `pools`: `id`, `group_id`, `creator_member_id` (null, если создатель вышел до жеребьёвки), `title` 1–120, `note` ≤ 500 | null, `target_amount` numeric(12,2) в (0; 9 999 999 999], `currency` (копия валюты группы на момент создания), `recipient_member_id` | `recipient_name` 1–80 (ровно одно из двух), `status` `collecting | collected | bought | cancelled`, `created_at`, `updated_at`.
+- `pool_contributions`: PK (`pool_id`, `member_id`), `amount` numeric(12,2) в (0; цель], `transferred_at` | null, `created_at`, `updated_at`.
+- **Видят:** активные участники группы, **кроме получателя-участника**: сбор для себя он не видит ни строкой, ни в RPC, а RPC с его `pool_id` отвечают `NOT_FOUND`, как для несуществующего. Получатель ушёл до жеребьёвки — сбор удаляется вместе со взносами.
+
+RPC:
+- **`create_pool(p_group_id, p_title, p_target_amount, p_recipient_member_id?, p_recipient_name?, p_note?)` → uuid** — любой участник. Получатель: активный участник этой группы, не сам создатель, либо имя человека не из группы. Не больше 10 открытых сборов на создателя. Ошибки: `NOT_MEMBER`, `VALIDATION_FAILED` (`title`, `target_amount`, `note`, `recipient`, `recipient_member_id`, `recipient_name`, `pool_limit`).
+- **`pledge_to_pool(p_pool_id, p_amount)` → void** — обещать или изменить свой взнос; новая сумма снимает отметку «перевёл». Ошибки: `NOT_FOUND`, `POOL_LOCKED`, `VALIDATION_FAILED` (`amount`: > 0, ≤ цели, ≤ 2 знаков).
+- **`set_contribution_transferred(p_pool_id, p_transferred)` → void** — отметить свой взнос переведённым или снять отметку. Ошибки: `NOT_FOUND` (нет своего взноса), `POOL_LOCKED`.
+- **`withdraw_contribution(p_pool_id)` → void** — отозвать свой взнос (повтор безопасен). Ошибки: `NOT_FOUND`, `POOL_LOCKED`.
+- **`set_pool_status(p_pool_id, p_status)` → void** — создатель (вышел — организатор): `collecting ⇄ collected → bought`, `collecting | collected → cancelled`; `bought` и `cancelled` окончательны. Ошибки: `NOT_FOUND`, `VALIDATION_FAILED` (`status`), `NOT_POOL_CREATOR`, `POOL_LOCKED`.
+- **`get_group_pools(p_group_id)` → `[{ pool_id, title, note, target_amount, currency, status, recipient_member_id, recipient_name, creator_member_id, creator_name, can_manage, pledged_total, transferred_total, contributor_count, my_amount, my_transferred_at, created_at }]`** — открытые сборы первыми, новые выше; `recipient_name` у участника — его текущее имя (у ушедшего `null`). Ошибка `NOT_MEMBER`.
+- **`get_pool_contributions(p_group_id)` → `[{ pool_id, member_id, display_name, avatar_url, amount, transferred_at, is_me }]`** — взносы всех видимых сборов группы; у ушедших имя и аватар `null`. Ошибка `NOT_MEMBER`.
+- Уведомлений складчина не шлёт. Тест: `supabase/tests/pool.mjs`.
+### 3.12 Бонус «Корпоративный режим» (v1.14)
 Миграция `20261206070000_corporate.sql`.
 - **Размер группы:** до 500 активных участников. 501-й получает `GROUP_FULL` (триггер на `members`, `join_group` не менялся). Других пределов на размер нет ни в схеме, ни в UI.
 - **Жеребьёвка на 500:** `private.draw_inputs` переписана без n² подзапросов, результат тот же (тест сверяет с прежней формулой). Замеры на встроенном Postgres, `run_draw` с исключениями: 50 — 6 мс, 200 — 17 мс, 500 — 47 мс (было 9 мс / 193 мс / 3,2 с). 500 человек в 10 отделах по 50 (отбраковка не сходится, работает паросочетание) — около 1,7 с.
@@ -341,6 +361,18 @@ supabase.channel(`chat:${chatId}`)
 - **Письма:** pg_cron раз в минуту отправляет неотправленное за последние сутки через Mailjet API (`pg_net`). Ключи в Supabase Vault: `mailjet_api_key`, `mailjet_secret_key`, адрес отправителя `mail_sender_email` (подтверждённый в Mailjet), опционально `site_url`. Без ключей писем нет, лента работает. На `@demo.santa.test` письма не шлются.
 - **Коды входа (OTP)** идут не через эту очередь, а через SMTP в настройках Supabase Auth (Gmail с паролем приложения: письмо уходит из самого Gmail и не падает в спам).
 - Анонимность: в уведомлениях получателя нет id дарителя (тест в `supabase/tests/notifications.mjs`).
+
+### 4.2 Telegram-бот (бонус, v1.13)
+- **Включение.** Бот работает, только когда заданы Vault `telegram_bot_token` и `telegram_webhook_secret` (≥ 16 символов) и переменные Vercel `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (тот же секрет). Нет чего-то — выключено: карточки в профиле нет, вебхук `503 { error: 'TELEGRAM_DISABLED' }`, `private.send_pending_telegram()` возвращает 0. Шаги для человека — README, раздел «Telegram-бот».
+- **Таблица `telegram_links`** (`user_id` PK, `chat_id` unique, `linked_at`). Клиент читает только свою строку и только `user_id`, `linked_at`: `from('telegram_links').select('linked_at').maybeSingle()`; `chat_id` не отдаётся даже владельцу. Писать напрямую нельзя. Удаляется вместе с аккаунтом. Токены привязки лежат в `private.telegram_link_tokens` (только sha256), через API не видны.
+- **`telegram_link_token()` → text** (authenticated). Новый одноразовый токен: 64 hex-символа, живёт 15 минут, прежние токены пользователя гаснут. Фронт строит ссылку `https://t.me/<TELEGRAM_BOT_USERNAME>?start=<токен>` и раз в 3 с проверяет `telegram_links`, пока ссылка жива.
+- **`telegram_unlink()` → boolean** (authenticated). Отключить из профиля; `true`, если привязка была.
+- **`telegram_link(p_secret, p_token, p_chat_id)` → text locale** (только anon, вызывает вебхук). Привязывает чат к владельцу токена, токен сгорает. Один чат — один аккаунт (чат, привязанный к другому аккаунту, переезжает). Ошибки: `NOT_AUTHENTICATED` (`details` = `telegram_secret`: секрет не совпал с Vault или его нет), `VALIDATION_FAILED` (`token`, `chat_id`), `NOT_FOUND` (токена нет, истёк или уже использован).
+- **`telegram_unlink_chat(p_secret, p_chat_id)` → text locale | null** (только anon, команда `/stop`). `null`, если чат не был привязан. Ошибки: `NOT_AUTHENTICATED`, `VALIDATION_FAILED`.
+- **Почему anon безопасен.** `service_role` в Next.js не используется, поэтому вебхук ходит в базу анонимным ключом. Без секрета вебхука (он есть только в Vercel, Vault и у Telegram) обе RPC отвечают `NOT_AUTHENTICATED`. Привязка дополнительно требует живой токен, а его выдают только самому вошедшему пользователю: 244 бита случайности, 15 минут, один раз, в базе только хеш. Худший случай утечки секрета — отвязать чужой чат по `chat_id` (`/stop`); привязать чужой аккаунт без его токена нельзя. Вебхук сверяет заголовок `X-Telegram-Bot-Api-Secret-Token` за постоянное время до любого обращения к базе.
+- **Вебхук `POST /api/telegram/webhook`.** Только личные чаты. `/start <токен>` — привязка, `/start` и любой другой текст — приветствие, `/stop` — отвязка. Ответ бота идёт в теле ответа вебхука (`method: sendMessage`), поэтому токен бота серверу Next.js не нужен. Язык ответа: после привязки и `/stop` — язык профиля, иначе язык клиента Telegram (kk/ru/en, по умолчанию ru). Тексты в `messages/*.json` → `telegram.*`. Под ответом кнопка Web App «Открыть приложение» (если `NEXT_PUBLIC_SITE_URL` на https). Коды: `200`, `401 { error: 'FORBIDDEN' }`, `503 { error: 'TELEGRAM_DISABLED' }`.
+- **Отправка.** pg_cron `send-telegram` раз в минуту: до 50 уведомлений за сутки с `telegram_sent_at is null` тем, у кого есть привязка, и только созданных после привязки. Текст — `title` (жирным) и `body` из `notifications` (те же анонимные тексты, что в ленте и письмах), кнопка «Открыть» ведёт на `site_url || link`. Отдельная метка `notifications.telegram_sent_at`, `email_sent_at` не трогается. В запросе нет id пользователей.
+
 ## 5. Вход
 
 - Email OTP (6 цифр) через `supabase.auth.signInWithOtp({ email })` → `supabase.auth.verifyOtp({ email, token, type: 'email' })`. В шаблоне письма `{{ .Token }}`. Magic link не используем как основной: он ломается при открытии на другом устройстве и от предзагрузки ссылок почтовыми сканерами.
@@ -364,6 +396,7 @@ supabase.channel(`chat:${chatId}`)
 |---|---|
 | автозапуск жеребьёвки | 5 мин |
 | отправка очереди писем | 1 мин |
+| отправка уведомлений в Telegram (`send-telegram`) | 1 мин |
 | напоминания за 3 и 1 день до `exchange_at` | 1 час (с дедупликацией) |
 | защита от засыпания | внешний пинг раз в сутки (Vercel Cron → лёгкий эндпоинт, читающий БД); см. REQUESTS |
 
@@ -437,8 +470,10 @@ supabase.channel(`chat:${chatId}`)
 - v1.6 (2026-12-05): уведомления на проде: таблица `notifications` (лента + очередь писем), триггеры событий, напоминания, отправка через Brevo API из pg_cron; `mark_notifications_read`. Ждёт ключ Brevo в Vault.
 - v1.7 (2026-12-05): письма уведомлений через Mailjet вместо Brevo (без своего домена, один подтверждённый отправитель); коды входа через Gmail SMTP.
 - v1.8 (2026-12-06): bucket `avatars` на проде (проверено: своя папка да, чужая и аноним нет, > 2 МБ и не картинки нет, публичное чтение да).
+- v1.13 (2026-12-06): бонус «Групповая складчина» (3.11): таблицы `pools`, `pool_contributions`, RPC `create_pool`, `pledge_to_pool`, `set_contribution_transferred`, `withdraw_contribution`, `set_pool_status`, `get_group_pools`, `get_pool_contributions`; получатель-участник не видит сбор для себя; новые коды ошибок `POOL_LOCKED`, `NOT_POOL_CREATOR`. Миграция `20261206065750_group_pool.sql`, на прод не применена.
 - v1.12 (2026-12-06): бонус 3 «благодарность с фото»: таблица `thanks` (chat_id, body ≤ 500, photo_path `{uid}/{chat_id}.jpg`), RPC `send_thanks(p_chat_id, p_body, p_photo_path)` только для получателя чата, приватный бакет `thanks` (читают обе стороны чата), уведомление Санте `thanks_received`.
 - v1.11 (2026-12-06): картинки вишлиста только из бакета `wishlist`, аватар только из нашего проекта; RPC `reset_demo()` (только демо-герой, раз в минуту), ночной сброс удаляет только группы демо-героев; демо-герои переименованы.
 - v1.10 (2026-12-06): бонус 2 «Товар по ссылке»: `/api/unfurl`, новые поля `wishlist_items` (`price`, `currency`, `brand`, `specs`), код ошибки `UNFURL_FAILED`.
 - v1.9 (2026-12-06): защита демо-аккаунтов (по аудиту): нельзя удалить, нельзя сменить пароль и почту; ночной сброс демо. Новый код ошибки `DEMO_ACCOUNT`.
-- v1.13 (2026-12-06): бонус «Корпоративный режим» (§3.11): группы до 500 участников (код `GROUP_FULL`), быстрая матрица жеребьёвки, таблица `group_invites`, RPC `import_group_invites`, `get_group_invites`, `remove_group_invite`. На прод не применено.
+- v1.13 (2026-12-06): бонус «Telegram-бот» (§4.2): таблица `telegram_links`, колонка `notifications.telegram_sent_at`, RPC `telegram_link_token`, `telegram_unlink` (authenticated) и `telegram_link`, `telegram_unlink_chat` (anon + секрет вебхука), вебхук `POST /api/telegram/webhook`, pg_cron `send-telegram`. Миграция `20261206065931_telegram.sql`, на прод не применена.
+- v1.14 (2026-12-06): бонус «Корпоративный режим» (§3.11): группы до 500 участников (код `GROUP_FULL`), быстрая матрица жеребьёвки, таблица `group_invites`, RPC `import_group_invites`, `get_group_invites`, `remove_group_invite`. На прод не применено.

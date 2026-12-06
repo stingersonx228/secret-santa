@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { BoughtToggle } from "@/components/game/BoughtToggle";
 import { EnvelopeReveal } from "@/components/game/EnvelopeReveal";
+import { GiftIdeas } from "@/components/game/GiftIdeas";
 import { ThanksCard } from "@/components/game/ThanksCard";
 import { signedThanksPhoto } from "@/lib/storage/thanksPhoto";
 import { requireUser } from "@/lib/auth";
@@ -80,6 +81,8 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
           <p className="text-muted">{t("gift.wishlistEmpty")}</p>
         )}
       </Card>
+
+      <GiftIdeas groupId={groupId} />
 
       {wishlist?.do_not_gift ? (
         <Card>

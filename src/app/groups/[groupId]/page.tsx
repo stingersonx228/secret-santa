@@ -13,7 +13,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
   const { groupId } = await params;
   const { supabase } = await requireUser(`/groups/${groupId}`);
   const [{ data: group }, { data: members }, { data: mine }] = await Promise.all([
-    supabase.from("groups").select("id, name, budget_amount, budget_currency, draw_at, exchange_at, invite_code, status, draw_failed_at").eq("id", groupId).maybeSingle(),
+    supabase.from("groups").select("id, name, budget_amount, budget_currency, draw_at, drawn_at, exchange_at, invite_code, status, draw_failed_at").eq("id", groupId).maybeSingle(),
     supabase.rpc("get_group_members", { p_group_id: groupId }),
     supabase.rpc("get_my_groups"),
   ]);
@@ -51,7 +51,8 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
 
       <Card className="grid gap-4 sm:grid-cols-3">
         <div><p className="text-sm text-muted">{t("budget")}</p><p className="text-lg font-bold text-ink">{money}</p></div>
-        <div><p className="text-sm text-muted">{t("drawAt")}</p><p className="text-lg font-bold text-ink">{when(group.draw_at)}</p></div>
+        {/* После жеребьёвки показываем, когда она прошла на самом деле: досрочно организатор мог провести её раньше плана. */}
+        <div><p className="text-sm text-muted">{group.drawn_at ? t("drawnAt") : t("drawAt")}</p><p className="text-lg font-bold text-ink">{when(group.drawn_at ?? group.draw_at)}</p></div>
         <div><p className="text-sm text-muted">{t("exchangeAt")}</p><p className="text-lg font-bold text-ink">{when(group.exchange_at)}</p></div>
       </Card>
 

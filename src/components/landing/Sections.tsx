@@ -64,8 +64,9 @@ type Toy = { kind: "bulb" | "bauble" | "gift"; x: string; size: number; from: nu
 const TOYS: Toy[] = [
   { kind: "bulb", x: "8%", size: 90, from: -40, to: 560, spin: 70, delay: 0 },
   { kind: "bauble", x: "78%", size: 120, from: -120, to: 520, spin: -50, delay: 0.1 },
-  { kind: "gift", x: "60%", size: 110, from: -260, to: 620, spin: 35, delay: 0.2 },
-  { kind: "bulb", x: "88%", size: 70, from: -300, to: 480, spin: -90, delay: 0.05 },
+  // Игрушки держатся по краям: коробка, падавшая через центр, перекрывала заголовок (нашёл QA 06.12).
+  { kind: "gift", x: "86%", size: 96, from: -260, to: 620, spin: 35, delay: 0.2 },
+  { kind: "bulb", x: "2%", size: 70, from: -300, to: 480, spin: -90, delay: 0.05 },
   { kind: "bauble", x: "22%", size: 80, from: -360, to: 640, spin: 60, delay: 0.15 },
 ];
 

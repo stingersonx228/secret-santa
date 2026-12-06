@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { serverCookieOptions } from "@/lib/supabase/cookieOptions";
 
 // Обновляет сессию Supabase на каждом запросе страницы, иначе через час токен истекает и страницы падают.
 export async function proxy(request: NextRequest) {
@@ -8,6 +9,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      cookieOptions: serverCookieOptions,
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (toSet, headers) => {

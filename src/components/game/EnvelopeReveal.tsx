@@ -33,7 +33,7 @@ export function EnvelopeReveal({ chatId, name, children }: { chatId: string; nam
           {children}
         </motion.div>
       ) : (
-        <motion.div key="envelope" className="flex flex-col items-center gap-8 pt-14" exit={{ y: -24, opacity: 0 }} transition={{ duration: 0.4, ease }}>
+        <motion.div key="envelope" className="flex flex-col items-center gap-8 pt-20" exit={{ y: -24, opacity: 0 }} transition={{ duration: 0.4, ease }}>
           <div className="relative aspect-[4/3] w-full max-w-sm [perspective:1200px]">
             {/* Задняя стенка конверта */}
             <div className="absolute inset-0 rounded-2xl bg-[oklch(0.42_0.13_25)] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.8)]" />

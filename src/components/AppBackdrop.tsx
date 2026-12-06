@@ -32,8 +32,9 @@ export function AppBackdrop() {
         {STARS.map((s, i) => (
           <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#dbe4ff" opacity={s.o} className="forest-star" style={{ animationDelay: `${s.d}s` }} />
         ))}
-        <circle cx={1180} cy={300} r={120} fill="url(#appMoon)" />
-        <circle cx={1180} cy={300} r={22} fill="#f2efe4" opacity="0.75" />
+        {/* Луна правее колонки контента (max-w-3xl): на 1024–1440 px она стояла прямо под вкладками группы. */}
+        <circle cx={1380} cy={220} r={120} fill="url(#appMoon)" />
+        <circle cx={1380} cy={220} r={22} fill="#f2efe4" opacity="0.75" />
         <path d={FOREST.ridgeFar} fill="#1b2741" />
         <path d={FOREST.ridgeNear} fill="#141e33" />
         <path d={FOREST.far.trees} fill="#0e1628" />

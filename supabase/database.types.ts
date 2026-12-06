@@ -902,6 +902,33 @@ export type Database = {
           revealed_at: string
         }[]
       }
+      get_incoming_shipment: {
+        Args: { p_group_id: string }
+        Returns: {
+          pickup_code: string
+          sent_at: string
+          service: string
+          tracking: string
+        }[]
+      }
+      get_my_delivery_point: {
+        Args: { p_group_id: string }
+        Returns: {
+          point: string
+          updated_at: string
+        }[]
+      }
+      get_recipient_delivery: {
+        Args: { p_group_id: string }
+        Returns: {
+          pickup_code: string | null
+          point: string | null
+          point_updated_at: string | null
+          sent_at: string | null
+          service: string | null
+          tracking: string | null
+        }[]
+      }
       get_recipient_wishlist: {
         Args: { p_group_id: string }
         Returns: {
@@ -1024,8 +1051,21 @@ export type Database = {
         Args: { p_pool_id: string; p_status: string }
         Returns: undefined
       }
+      set_my_delivery_point: {
+        Args: { p_group_id: string; p_point: string }
+        Returns: undefined
+      }
       set_received: {
         Args: { p_group_id: string; p_value: boolean }
+        Returns: undefined
+      }
+      set_shipment: {
+        Args: {
+          p_group_id: string
+          p_pickup_code: string
+          p_service: string
+          p_tracking: string
+        }
         Returns: undefined
       }
       telegram_link: {

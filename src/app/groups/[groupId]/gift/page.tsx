@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/ui/Avatar";
 import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -9,6 +9,7 @@ import { BoughtToggle } from "@/components/game/BoughtToggle";
 import { EnvelopeReveal } from "@/components/game/EnvelopeReveal";
 import { GiftIdeas } from "@/components/game/GiftIdeas";
 import { ThanksCard } from "@/components/game/ThanksCard";
+import { ShipmentForm } from "@/components/delivery/ShipmentForm";
 import { signedThanksPhoto } from "@/lib/storage/thanksPhoto";
 import { requireUser } from "@/lib/auth";
 import { errorCode } from "@/lib/errors";
@@ -32,11 +33,17 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
 
   // «Двойная тайна»: до дня вручения ни имени, ни id получателя; вишлист и чат через RPC без id людей.
   const hidden = assignment.recipient_hidden;
-  const [wishlist, { data: groups }, { data: thanks }] = await Promise.all([
+  const [wishlist, { data: groups }, { data: thanks }, { data: deliveryRows }] = await Promise.all([
     getRecipientWishlist(supabase, groupId),
     supabase.rpc("get_my_groups"),
     supabase.from("thanks").select("body, photo_path, updated_at").eq("chat_id", assignment.chat_id).maybeSingle(),
+    supabase.rpc("get_recipient_delivery", { p_group_id: groupId }),
   ]);
+  const delivery = deliveryRows?.[0];
+  const format = await getFormatter();
+  const shipment = delivery?.sent_at
+    ? { service: delivery.service ?? "", tracking: delivery.tracking ?? "", pickupCode: delivery.pickup_code ?? "" }
+    : null;
   const thanksPhoto = await signedThanksPhoto(supabase, thanks?.photo_path ?? null, thanks?.updated_at);
   const group = groups?.find((g) => g.group_id === groupId);
   const budget = group ? { amount: Number(group.budget_amount), currency: group.budget_currency } : null;
@@ -76,6 +83,13 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
           {t("gift.chatLink")}
         </Link>
       </Card>
+
+      <ShipmentForm
+        groupId={groupId}
+        point={delivery?.point ?? null}
+        initial={shipment}
+        sentAtLabel={delivery?.sent_at ? format.dateTime(new Date(delivery.sent_at), { dateStyle: "long", timeStyle: "short" }) : null}
+      />
 
       <Card className="flex flex-col gap-3">
         <h2 className="text-xl font-bold text-ink">{t("gift.wishlistTitle")}</h2>

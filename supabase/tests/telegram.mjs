@@ -114,7 +114,7 @@ export default async function telegramTests(h) {
   h.assert.equal(calls[0].url, `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`);
   h.assert.equal(calls[0].body.chat_id, 4004);
   h.assert.equal(calls[0].body.text, '<b>Тайный Санта &lt;написал&gt;</b>\nНовое сообщение в группе «A &amp; B».');
-  h.assert.deepEqual(calls[0].body.reply_markup.inline_keyboard, [[{ text: 'Открыть', url: 'https://santa.example/groups/g1/chat/c1' }]]);
+  h.assert.deepEqual(calls[0].body.reply_markup.inline_keyboard, [[{ text: 'Открыть', web_app: { url: 'https://santa.example/groups/g1/chat/c1' } }]]);
   h.assert.equal(calls[1].body.reply_markup, undefined);
   // В запросе нет ни одного id пользователя: ни получателя, ни кого-то ещё.
   for (const id of [alice, bob]) h.assert.ok(!JSON.stringify(calls).includes(id), 'telegram payload leaks user id');

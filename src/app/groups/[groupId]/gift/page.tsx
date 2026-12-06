@@ -5,6 +5,8 @@ import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { BoughtToggle } from "@/components/game/BoughtToggle";
+import { ThanksCard } from "@/components/game/ThanksCard";
+import { signedThanksPhoto } from "@/lib/storage/thanksPhoto";
 import { requireUser } from "@/lib/auth";
 import { errorCode } from "@/lib/errors";
 import { AlertIcon, ChatIcon, GiftIcon } from "@/components/icons";
@@ -25,7 +27,7 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
   }
 
   const memberId = assignment.receiver_member_id;
-  const [{ data: wishlist }, { data: items }, { data: groups }] = await Promise.all([
+  const [{ data: wishlist }, { data: items }, { data: groups }, { data: thanks }] = await Promise.all([
     supabase.from("wishlists").select("do_not_gift, sizes").eq("member_id", memberId).maybeSingle(),
     supabase
       .from("wishlist_items")
@@ -34,13 +36,16 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
       .order("position")
       .order("created_at"),
     supabase.rpc("get_my_groups"),
+    supabase.from("thanks").select("body, photo_path, updated_at").eq("chat_id", assignment.chat_id).maybeSingle(),
   ]);
+  const thanksPhoto = await signedThanksPhoto(supabase, thanks?.photo_path ?? null, thanks?.updated_at);
   const group = groups?.find((g) => g.group_id === groupId);
   const budget = group ? { amount: Number(group.budget_amount), currency: group.budget_currency } : null;
   const hasItems = !!items && items.length > 0;
 
   return (
     <>
+      {thanks ? <ThanksCard body={thanks.body} photoUrl={thanksPhoto} /> : null}
       <Card className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <Avatar name={assignment.receiver_display_name} url={assignment.receiver_avatar_url} size="lg" />

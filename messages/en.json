@@ -99,6 +99,24 @@
       "notYet": "Revealing opens on {date}.",
       "yourSantaHidden": "Your Santa hasn't revealed yet.",
       "nobodyYet": "Nobody has revealed yet."
+    },
+    "thanks": {
+      "title": "Thank your Santa",
+      "editTitle": "Your thank-you to Santa",
+      "lead": "Your Santa will see the text and photo. You still won't know who they are until they reveal themselves.",
+      "bodyLabel": "What would you like to say",
+      "bodyPlaceholder": "Thank you! The gift was spot on…",
+      "addPhoto": "Add a photo of the gift",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "photoAlt": "Photo of the gift",
+      "send": "Send thank-you",
+      "update": "Update thank-you",
+      "sent": "Sent. Your Santa will see it.",
+      "bodyInvalid": "Write 1 to 500 characters.",
+      "photoInvalid": "Pick an image up to 15 MB.",
+      "photoFailed": "Couldn't upload the photo. Try another one or send without it.",
+      "receivedTitle": "You got a thank-you"
     }
   },
   "home": {
@@ -251,7 +269,7 @@
       "revealText": "Mark your gift as received and reveal who you were gifting. You'll see your own Santa once they reveal too.",
       "revealCta": "Go to reveal"
     },
-    "demoBanner": "This is a demo group shared by all guests. If someone already ran the draw or changed things, restore the original state.",
+    "demoBanner": "Shared demo group: every guest sees it.",
     "demoReset": "Reset demo",
     "demoResetConfirm": "Restore all demo groups to their original state? Everyone currently in the demo will see it."
   },

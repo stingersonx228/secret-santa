@@ -4,13 +4,15 @@ import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { ReceivedToggle } from "@/components/game/ReceivedToggle";
+import { ThanksForm } from "@/components/game/ThanksForm";
 import { requireUser } from "@/lib/auth";
 import { errorCode } from "@/lib/errors";
+import { signedThanksPhoto } from "@/lib/storage/thanksPhoto";
 import { AlertIcon, ChatIcon, HeartCrackIcon, SantaHatIcon } from "@/components/icons";
 
 export default async function SantaPage({ params }: PageProps<"/groups/[groupId]/santa">) {
   const { groupId } = await params;
-  const { supabase } = await requireUser(`/groups/${groupId}/santa`);
+  const { supabase, user } = await requireUser(`/groups/${groupId}/santa`);
   const t = await getTranslations("game");
   const te = await getTranslations("errors");
 
@@ -21,7 +23,11 @@ export default async function SantaPage({ params }: PageProps<"/groups/[groupId]
   if (!chat) return <StateMessage icon={<SantaHatIcon className="size-6" />} title={t("santa.noDrawTitle")} text={t("santa.noDrawText")} />;
   if (chat.santa_left) return <StateMessage icon={<HeartCrackIcon className="size-6" />} title={t("santa.leftTitle")} text={t("santa.leftText")} />;
 
+  const { data: thanks } = await supabase.from("thanks").select("body, photo_path, updated_at").eq("chat_id", chat.chat_id).maybeSingle();
+  const photoUrl = await signedThanksPhoto(supabase, thanks?.photo_path ?? null, thanks?.updated_at);
+
   return (
+    <>
     <Card className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full bg-coral/15 text-coral">
@@ -38,5 +44,7 @@ export default async function SantaPage({ params }: PageProps<"/groups/[groupId]
         {t("santa.openChat")}
       </Link>
     </Card>
+    <ThanksForm chatId={chat.chat_id} userId={user.id} initialBody={thanks?.body ?? null} initialPhotoUrl={photoUrl} />
+    </>
   );
 }

@@ -56,6 +56,8 @@ export function AccountActions({ userId, groupNames, ownedGroupIds, isDemo }: Pr
     // Картинки вишлистов тоже в своей папке: удаляем до аккаунта по той же причине.
     const { data: images } = await supabase.storage.from("wishlist").list(userId, { limit: 1000 });
     if (images?.length) await supabase.storage.from("wishlist").remove(images.map((f) => `${userId}/${f.name}`));
+    const { data: thanksFiles } = await supabase.storage.from("thanks").list(userId, { limit: 1000 });
+    if (thanksFiles?.length) await supabase.storage.from("thanks").remove(thanksFiles.map((f) => `${userId}/${f.name}`));
     const { error: err } = await supabase.rpc("delete_my_account");
     if (err) {
       setPending(null);

@@ -3,9 +3,11 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-// Защитные заголовки на все ответы. CSP не ставим: Next.js вставляет inline-скрипты, а строгая CSP с nonce
-// сделала бы все страницы динамическими; картинки товаров приходят с любых доменов магазинов.
+// Защитные заголовки на все ответы. Строгую CSP со script-src не ставим: Next.js вставляет inline-скрипты,
+// а CSP с nonce сделала бы все страницы динамическими. Директивы ниже ничего из этого не задевают:
+// запрет встраивания, плагинов, подмены <base> и отправки форм на чужие адреса.
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

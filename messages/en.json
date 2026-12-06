@@ -314,7 +314,14 @@
     "demoReset": "Reset demo",
     "demoResetConfirm": "Restore all demo groups to their original state? Everyone currently in the demo will see it.",
     "bulbDrawn": "{name}: in the game, pair assigned",
-    "drawnAt": "Draw held"
+    "drawnAt": "Draw held",
+    "membersSearch": "Search by name",
+    "membersShowAll": "Show all ({count})",
+    "membersShowLess": "Show fewer",
+    "membersNoMatch": "No one matches “{query}”.",
+    "membersFound": "Found: {count}",
+    "garlandShown": "The garland shows the first {shown} of {total} members.",
+    "inviteImportLink": "Invite from a list (for companies)"
   },
   "groupForm": {
     "titleNew": "New group",
@@ -345,7 +352,6 @@
     "label": "Group sections",
     "overview": "Group",
     "wishlist": "My wishlist",
-    "pool": "Group gift",
     "exclusions": "Exclusions",
     "draw": "Draw",
     "gift": "My giftee",
@@ -353,7 +359,8 @@
     "progress": "Progress",
     "reveal": "Reveal",
     "settings": "Settings",
-    "unread": "unread: {count}"
+    "unread": "unread: {count}",
+    "pool": "Group gift"
   },
   "wishlist": {
     "title": "My wishlist",
@@ -422,6 +429,7 @@
     "DEMO_ACCOUNT": "The demo account can't be deleted. Sign in with your own email.",
     "UNKNOWN": "Something went wrong. Please try again.",
     "UNFURL_FAILED": "Couldn't fetch the product from the link.",
+    "GROUP_FULL": "This group already has 500 members, the maximum.",
     "POOL_LOCKED": "This collection is closed and can no longer change.",
     "NOT_POOL_CREATOR": "Only the person who started this collection can do that."
   },
@@ -469,6 +477,49 @@
         "body": "Your giftee in “{group}” sent a thank-you for the gift. Open the app to see it."
       }
     }
+  },
+  "invites": {
+    "title": "Invites from a list",
+    "lead": "For big groups: paste a list of colleagues or upload a CSV. We keep track of who you invited and mark who joined. We do not send emails yet: copy the personal invite and send it yourself.",
+    "back": "Back to group",
+    "importTitle": "Add a list",
+    "textLabel": "List: one person per line, “Name; email”",
+    "textHint": "Separate with a semicolon, comma or tab. Up to 500 lines, the first one may be a header.",
+    "placeholder": "Jane Doe; jane@company.com\nJohn Smith; john@company.com",
+    "fileLabel": "Upload CSV",
+    "fileTooBig": "The file is larger than 200 KB. Split the list.",
+    "fileUnreadable": "Could not read the file.",
+    "tooManyRows": "The list has {count} lines, the limit is 500. Split it.",
+    "empty": "Paste at least one line.",
+    "submit": "Add invites",
+    "resultTitle": "Import summary",
+    "resultAdded": "Invites added: {count}",
+    "resultMember": "Already in the group: {count}",
+    "resultInvited": "Invited before: {count}",
+    "resultDuplicates": "Repeats in the list: {count}",
+    "resultErrors": "Lines with errors: {count}",
+    "errorLine": "Line {line}: {reason}",
+    "reasonEmail": "missing or invalid email",
+    "reasonName": "name longer than 50 characters",
+    "reasonFormat": "two emails on one line",
+    "moreErrors": "and {count} more",
+    "locked": "The draw is done: no new invites can be added.",
+    "listTitle": "Invited ({count})",
+    "listEmpty": "No one yet. Add a list above.",
+    "statusSummary": "{joined} of {total} joined",
+    "search": "Search by name or email",
+    "noMatch": "No one matches “{query}”.",
+    "statusPending": "waiting",
+    "statusJoined": "joined",
+    "copy": "Copy invite",
+    "copied": "Copied",
+    "remove": "Remove",
+    "confirmRemove": "Remove the invite for {email}?",
+    "greetingName": "Hello, {name}!",
+    "greeting": "Hello!",
+    "personalText": "{greeting} You are invited to the Secret Santa in “{group}”. Join with this link before the draw: {link}",
+    "showAll": "Show all ({count})",
+    "showLess": "Show fewer"
   },
   "pool": {
     "title": "Group gift",

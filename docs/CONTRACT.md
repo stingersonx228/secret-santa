@@ -50,6 +50,7 @@ Supabase-проект: `secret-santa`, ref `qbqnyujgkdqlrweylwmr`, регион 
 | `RATE_LIMITED` | слишком частые сообщения (> 20 за минуту в одном чате) |
 | `POOL_LOCKED` | складчина уже куплена или отменена: взносы и статус не меняются; `details` = текущий статус |
 | `NOT_POOL_CREATOR` | статус складчины меняет только её создатель (если создатель вышел из группы — организатор) |
+| `GROUP_FULL` | в группе уже 500 активных участников (вступление, v1.14); `details` = `500` |
 
 ---
 
@@ -321,6 +322,16 @@ RPC:
 - **`get_group_pools(p_group_id)` → `[{ pool_id, title, note, target_amount, currency, status, recipient_member_id, recipient_name, creator_member_id, creator_name, can_manage, pledged_total, transferred_total, contributor_count, my_amount, my_transferred_at, created_at }]`** — открытые сборы первыми, новые выше; `recipient_name` у участника — его текущее имя (у ушедшего `null`). Ошибка `NOT_MEMBER`.
 - **`get_pool_contributions(p_group_id)` → `[{ pool_id, member_id, display_name, avatar_url, amount, transferred_at, is_me }]`** — взносы всех видимых сборов группы; у ушедших имя и аватар `null`. Ошибка `NOT_MEMBER`.
 - Уведомлений складчина не шлёт. Тест: `supabase/tests/pool.mjs`.
+### 3.12 Бонус «Корпоративный режим» (v1.14)
+Миграция `20261206072126_corporate.sql`.
+- **Размер группы:** до 500 активных участников. 501-й получает `GROUP_FULL` (триггер на `members`, `join_group` не менялся). Других пределов на размер нет ни в схеме, ни в UI.
+- **Жеребьёвка на 500:** `private.draw_inputs` переписана без n² подзапросов, результат тот же (тест сверяет с прежней формулой). Замеры на встроенном Postgres, `run_draw` с исключениями: 50 — 6 мс, 200 — 17 мс, 500 — 47 мс (было 9 мс / 193 мс / 3,2 с). 500 человек в 10 отделах по 50 (отбраковка не сходится, работает паросочетание) — около 1,7 с.
+- **Таблица `group_invites`** (`id, group_id, email (lower), name ≤ 50, joined_member_id, joined_at, email_sent_at, created_by, created_at`, уникально `(group_id, email)`). Видит только организатор группы (RLS), прямой записи нет. Почта приглашённых — данные, которые ввёл сам организатор; почты участников из `auth.users` по-прежнему никому не отдаются: импорт сообщает только число «уже в группе».
+- **RPC `import_group_invites(p_group_id, p_text)`** → `{ added, already_member, already_invited, duplicates, errors: [{ line, reason: 'email'|'name'|'format' }] }`. Только организатор (`NOT_ORGANIZER`), только до жеребьёвки (`GROUP_LOCKED`). Строка на человека, разделитель `;`, `,` или таб, порядок полей любой (поле с `@` — почта), первая строка без `@` — заголовок, кавычки снимаются. До 500 непустых строк (`VALIDATION_FAILED`, `details` = `rows`), до 100 000 символов (`text`), до 1000 приглашений в группе (`invites_total`).
+- **RPC `get_group_invites(p_group_id)`** → `invite_id, email, name, status ('pending'|'joined'), joined_at, created_at`; только организатор, после жеребьёвки тоже.
+- **RPC `remove_group_invite(p_invite_id)`**; чужое или несуществующее → `NOT_FOUND`.
+- **Отметка «вступил»:** триггер на вставку в `members` сравнивает почту аккаунта (без учёта регистра) с приглашениями этой группы.
+- **Письма:** не отправляются. Для будущей рассылки есть `email_sent_at` и индекс `group_invites_unsent_idx` (неотправленные и не вступившие); отправщик ставит `email_sent_at` и берёт ссылку `/join/<invite_code>`. Пока организатор копирует персональный текст на экране `/groups/[id]/invites`.
 
 ---
 
@@ -444,6 +455,7 @@ RPC:
 | Прогресс | B2 | `get_group_progress` |
 | Раскрытие | B2 | `reveal_my_pair`, `get_reveals` |
 | Профиль, удаление | B1 | `profiles`, `delete_my_account` |
+| Приглашения по списку | — | `import_group_invites`, `get_group_invites`, `remove_group_invite` |
 
 ---
 
@@ -464,3 +476,4 @@ RPC:
 - v1.10 (2026-12-06): бонус 2 «Товар по ссылке»: `/api/unfurl`, новые поля `wishlist_items` (`price`, `currency`, `brand`, `specs`), код ошибки `UNFURL_FAILED`.
 - v1.9 (2026-12-06): защита демо-аккаунтов (по аудиту): нельзя удалить, нельзя сменить пароль и почту; ночной сброс демо. Новый код ошибки `DEMO_ACCOUNT`.
 - v1.13 (2026-12-06): бонус «Telegram-бот» (§4.2): таблица `telegram_links`, колонка `notifications.telegram_sent_at`, RPC `telegram_link_token`, `telegram_unlink` (authenticated) и `telegram_link`, `telegram_unlink_chat` (anon + секрет вебхука), вебхук `POST /api/telegram/webhook`, pg_cron `send-telegram`. Миграция `20261206065931_telegram.sql`, на прод не применена.
+- v1.14 (2026-12-06): бонус «Корпоративный режим» (§3.11): группы до 500 участников (код `GROUP_FULL`), быстрая матрица жеребьёвки, таблица `group_invites`, RPC `import_group_invites`, `get_group_invites`, `remove_group_invite`. На прод не применено.

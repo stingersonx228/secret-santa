@@ -3,9 +3,8 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { GroupGarland } from "@/components/groups/GroupGarland";
 import { InviteShare } from "@/components/groups/InviteShare";
 import { LeaveGroup } from "@/components/groups/LeaveGroup";
-import { MemberActions } from "@/components/groups/MemberActions";
+import { MembersList } from "@/components/groups/MembersList";
 import { NextStep } from "@/components/groups/NextStep";
-import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { requireUser } from "@/lib/auth";
 
@@ -69,6 +68,9 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
           <h2 className="text-xl font-bold text-ink">{t("inviteTitle")}</h2>
           <p className="text-muted">{t("inviteText")}</p>
           <InviteShare code={group.invite_code} />
+          {organizer ? (
+            <Link href={`/groups/${groupId}/invites`} className="self-start font-semibold text-pine underline underline-offset-4">{t("inviteImportLink")}</Link>
+          ) : null}
         </Card>
       ) : null}
 
@@ -77,28 +79,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
           <h2 id="members-title" className="text-xl font-bold text-ink">{t("membersTitle", { count: active.length })}</h2>
           <p className="text-sm text-muted">{t("wishlistsFilled", { filled, total: active.length })}</p>
         </div>
-        <ul aria-labelledby="members-title" className="flex flex-col divide-y divide-line">
-          {members.map((m) => (
-            <li key={m.member_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div className="flex items-center gap-3">
-                <Avatar name={m.display_name} url={m.avatar_url} />
-                <div>
-                  <p className="font-semibold text-ink">
-                    {m.status === "left" ? t("leftMember") : m.display_name}
-                    {m.is_me ? <span className="ml-1 text-sm font-normal text-muted">({t("you")})</span> : null}
-                  </p>
-                  <p className="text-sm text-muted">
-                    {m.role === "organizer" ? t("roleOrganizer") : t("roleParticipant")}
-                    {m.status === "active" ? ` · ${m.wishlist_filled ? t("wishlistReady") : t("wishlistEmpty")}` : ""}
-                  </p>
-                </div>
-              </div>
-              {organizer && !m.is_me && m.status === "active" ? (
-                <MemberActions groupId={groupId} memberId={m.member_id} name={m.display_name ?? ""} canRemove={open} />
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        <MembersList groupId={groupId} members={members} organizer={organizer} open={open} labelledBy="members-title" />
       </Card>
 
       {open && !organizer ? <LeaveGroup groupId={groupId} /> : null}

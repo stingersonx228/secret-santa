@@ -18,9 +18,12 @@ export function JoinButton({ code }: { code: string }) {
     setPending(true);
     setError(null);
     const { data, error: err } = await createClient().rpc("join_group", { p_code: code });
-    setPending(false);
     const groupId = data?.[0]?.group_id;
-    if (err || !groupId) return setError(errorText(err));
+    // При успехе кнопка занята до перехода, чтобы второй клик не отправил вступление ещё раз.
+    if (err || !groupId) {
+      setPending(false);
+      return setError(errorText(err));
+    }
     router.push(`/groups/${groupId}`);
     router.refresh();
   };

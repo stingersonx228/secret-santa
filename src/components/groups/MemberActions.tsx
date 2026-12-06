@@ -36,8 +36,8 @@ export function MemberActions({ groupId, memberId, name, canRemove }: { groupId:
     <div className="flex flex-col items-end gap-1">
       {confirmDialog}
       <div className="flex gap-1">
-        <Button variant="ghost" className="min-h-10 px-3 text-sm" loading={pending === "transfer"} onClick={() => run("transfer")}>{t("makeOrganizer")}</Button>
-        {canRemove ? <Button variant="ghost" className="min-h-10 px-3 text-sm text-berry" loading={pending === "remove"} onClick={() => run("remove")}>{t("remove")}</Button> : null}
+        <Button variant="ghost" className="min-h-10 px-3 text-sm" loading={pending === "transfer"} aria-label={`${t("makeOrganizer")}: ${name}`} onClick={() => run("transfer")}>{t("makeOrganizer")}</Button>
+        {canRemove ? <Button variant="ghost" className="min-h-10 px-3 text-sm text-berry" loading={pending === "remove"} aria-label={`${t("remove")}: ${name}`} onClick={() => run("remove")}>{t("remove")}</Button> : null}
       </div>
       {error ? <p role="alert" className="text-sm text-berry">{error}</p> : null}
     </div>

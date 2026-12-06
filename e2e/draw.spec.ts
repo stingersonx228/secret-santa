@@ -34,7 +34,8 @@ test("жеребьёвка: церемония, конверт и своя па�
   await owner.getByRole("button", { name: "Создать группу" }).click();
   await owner.waitForURL(/\/groups\/[0-9a-f-]{36}$/);
   const groupPath = new URL(owner.url()).pathname;
-  const code = (await owner.locator("p[aria-label^='Код приглашения']").innerText()).trim();
+  // Код для читалок записан по буквам: «Код приглашения: A B C …».
+  const code = (await owner.getByText(/^Код приглашения:/).textContent())!.replace("Код приглашения:", "").replace(/\s/g, "");
 
   for (const name of ["Асхат", "Малика"]) {
     const p = await hero(browser, baseURL, name, `/join/${code}`);

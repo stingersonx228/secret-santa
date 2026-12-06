@@ -42,6 +42,12 @@ function ConfirmDialog({ options, onClose }: { options: ConfirmOptions; onClose:
   const inputId = useId();
   const [typed, setTyped] = useState("");
   const ready = !options.requireText || typed.trim() === options.requireText;
+  // Закрываем штатно, а не только убираем из DOM: close() возвращает фокус на кнопку, открывшую окно.
+  // Без этого после Esc или «Отмена» фокус улетал в начало страницы.
+  const finish = (ok: boolean) => {
+    ref.current?.close();
+    onClose(ok);
+  };
 
   useEffect(() => {
     const dialog = ref.current;
@@ -54,11 +60,11 @@ function ConfirmDialog({ options, onClose }: { options: ConfirmOptions; onClose:
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
-        onClose(false);
+        finish(false);
       }}
       onClick={(e) => {
         // Клик по затемнению вокруг окна закрывает его, как в привычных диалогах.
-        if (e.target === e.currentTarget) onClose(false);
+        if (e.target === e.currentTarget) finish(false);
       }}
       className="confirm-dialog m-auto w-[min(92vw,26rem)] rounded-(--radius-card) bg-night-raised p-0 text-snow ring-1 ring-wire-strong backdrop:bg-night/75 backdrop:backdrop-blur-[2px]"
     >
@@ -67,7 +73,7 @@ function ConfirmDialog({ options, onClose }: { options: ConfirmOptions; onClose:
         className="flex flex-col gap-4 p-6"
         onSubmit={(e) => {
           e.preventDefault();
-          if (ready) onClose(true);
+          if (ready) finish(true);
         }}
       >
         <h2 id={titleId} className="text-lg leading-snug font-bold text-balance">{options.title}</h2>
@@ -86,7 +92,7 @@ function ConfirmDialog({ options, onClose }: { options: ConfirmOptions; onClose:
           </div>
         ) : null}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="ghost" onClick={() => onClose(false)} autoFocus={!options.requireText}>
+          <Button type="button" variant="ghost" onClick={() => finish(false)} autoFocus={!options.requireText}>
             {t("cancel")}
           </Button>
           <Button type="submit" variant={options.danger ? "danger" : "primary"} disabled={!ready}>

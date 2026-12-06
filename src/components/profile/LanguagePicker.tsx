@@ -18,12 +18,18 @@ export function LanguagePicker({ userId }: { userId: string }) {
 
   const change = async (value: string) => {
     setPending(true);
-    await Promise.all([
-      createClient().from("profiles").update({ locale: value }).eq("id", userId),
-      setLocale(value),
-    ]);
-    setPending(false);
-    router.refresh();
+    // Сбой сети в серверном действии раньше оставлял список выключенным навсегда и падал необработанной ошибкой.
+    try {
+      const [, result] = await Promise.all([
+        createClient().from("profiles").update({ locale: value }).eq("id", userId),
+        setLocale(value),
+      ]);
+      if (result.ok) router.refresh();
+    } catch (error) {
+      console.error("language change failed", error);
+    } finally {
+      setPending(false);
+    }
   };
 
   return (

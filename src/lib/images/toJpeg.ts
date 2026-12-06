@@ -13,6 +13,9 @@ export async function toJpeg(file: File, maxSide = 1600, quality = 0.85): Promis
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("canvas unavailable");
+    // В JPEG нет прозрачности: без подложки прозрачные места PNG стали бы чёрными.
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, width, height);
     ctx.drawImage(bitmap, 0, 0, width, height);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
     if (!blob) throw new Error("encode failed");

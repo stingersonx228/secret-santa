@@ -9,7 +9,11 @@ import { requireUser } from "@/lib/auth";
 export default async function GroupLayout({ children, params }: LayoutProps<"/groups/[groupId]">) {
   const { groupId } = await params;
   const { supabase, user } = await requireUser(`/groups/${groupId}`);
-  const isDemo = user.email?.endsWith("@demo.santa.test") ?? false;
+  // Баннер сброса только в демо-группах (владелец — демо-герой), а не во всех группах демо-аккаунта.
+  const { data: owner } = user.email?.endsWith("@demo.santa.test")
+    ? await supabase.from("groups").select("owner_id").eq("id", groupId).maybeSingle()
+    : { data: null };
+  const isDemo = owner?.owner_id?.startsWith("de000000-0000-4000-8000-") ?? false;
   const { data: groups } = await supabase.rpc("get_my_groups");
   const group = groups?.find((g) => g.group_id === groupId);
   const { data: unreadRows } = group?.status === "drawn"

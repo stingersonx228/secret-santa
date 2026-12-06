@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
+import { MotionRoot } from "@/components/MotionRoot";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Alegreya, Onest } from "next/font/google";
 import "./globals.css";
@@ -33,7 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={locale} className={`${alegreya.variable} ${onest.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider><MotionRoot>{children}</MotionRoot></NextIntlClientProvider>
       </body>
     </html>
   );

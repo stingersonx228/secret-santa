@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/ui/Avatar";
@@ -5,6 +6,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { BoughtToggle } from "@/components/game/BoughtToggle";
+import { EnvelopeReveal } from "@/components/game/EnvelopeReveal";
 import { ThanksCard } from "@/components/game/ThanksCard";
 import { signedThanksPhoto } from "@/lib/storage/thanksPhoto";
 import { requireUser } from "@/lib/auth";
@@ -43,7 +45,10 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
   const budget = group ? { amount: Number(group.budget_amount), currency: group.budget_currency } : null;
   const hasItems = !!items && items.length > 0;
 
-  return (
+  // Конверт показываем, пока его не вскрыли на этом устройстве (cookie ставит сам конверт).
+  const sealed = !(await cookies()).has(`env_${assignment.chat_id}`);
+
+  const content = (
     <>
       {thanks ? <ThanksCard body={thanks.body} photoUrl={thanksPhoto} /> : null}
       <Card className="flex flex-col gap-4">
@@ -90,5 +95,13 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
         </Card>
       ) : null}
     </>
+  );
+
+  return sealed ? (
+    <EnvelopeReveal chatId={assignment.chat_id} name={assignment.receiver_display_name ?? "?"}>
+      {content}
+    </EnvelopeReveal>
+  ) : (
+    content
   );
 }

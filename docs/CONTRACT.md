@@ -48,6 +48,8 @@ Supabase-проект: `secret-santa`, ref `qbqnyujgkdqlrweylwmr`, регион 
 | `DEMO_ACCOUNT` | действие запрещено для общего демо-аккаунта (удаление аккаунта); фронт пишет «Демо-аккаунт удалить нельзя, войдите своей почтой» |
 | `UNFURL_FAILED` | `/api/unfurl` не смог подтянуть товар (магазин закрыт для роботов, не страница товара, таймаут); фронт оставляет ручную форму |
 | `RATE_LIMITED` | слишком частые сообщения (> 20 за минуту в одном чате) |
+| `POOL_LOCKED` | складчина уже куплена или отменена: взносы и статус не меняются; `details` = текущий статус |
+| `NOT_POOL_CREATOR` | статус складчины меняет только её создатель (если создатель вышел из группы — организатор) |
 
 ---
 
@@ -182,6 +184,7 @@ Bucket `avatars` (на проде), публичное чтение, запис�
 | assignments | — | раскрытые пары | раскрытые пары | **своя пара** | — (до раскрытия) |
 | chats | — | — | — | свой чат | свой чат |
 | messages | — | — | — | свой чат | свой чат |
+| pools / pool_contributions | — | читать сборы группы, **кроме сборов для себя** | = участник | = участник | **не видит сбор для себя** |
 | служебные | — | — | — | — | — |
 
 ---
@@ -300,6 +303,24 @@ supabase.channel(`chat:${chatId}`)
 - Wildberries: страница закрыта антиботом, берём открытый JSON карточки с CDN `basket-NN.wbbasket.ru` (имя, бренд, фото, характеристики; цены там нет). Ozon закрыт антиботом: честный `UNFURL_FAILED`. Kaspi отдаёт полную разметку обычным IP, но серверам дата-центров (Vercel iad1, AWS Frankfurt: проверено 06.12) отвечает `429` со страницей антибота; поэтому для Kaspi (и только для него) после неудачного прямого запроса страница берётся через публичный ридер r.jina.ai (`X-Return-Format: html`, таймаут 12 с); наружу уходит только ссылка на товар.
 - Защита: только http(s) на портах 80/443, без логина в URL; адрес проверяется при соединении (после DNS и на каждом редиректе, ≤ 3) и для IP прямо в ссылке; закрыты приватные, локальные, служебные IPv4/IPv6 и IPv6 с вложенным IPv4. 5 секунд на всё, ≤ 2 МБ после распаковки, только `text/html` (или JSON для WB). Картинку не проксируем.
 - Код: `src/lib/unfurl/*`, тесты рядом.
+
+
+### 3.11 Бонус «Групповая складчина» (v1.13)
+Участники группы скидываются на один крупный подарок. Реальных платежей и реквизитов нет: обещанная сумма, отметка «перевёл» и статус сбора. С парами Тайного Санты не связана. Доступна и до, и после жеребьёвки.
+Таблицы (запись только через RPC, `select` по RLS):
+- `pools`: `id`, `group_id`, `creator_member_id` (null, если создатель вышел до жеребьёвки), `title` 1–120, `note` ≤ 500 | null, `target_amount` numeric(12,2) в (0; 9 999 999 999], `currency` (копия валюты группы на момент создания), `recipient_member_id` | `recipient_name` 1–80 (ровно одно из двух), `status` `collecting | collected | bought | cancelled`, `created_at`, `updated_at`.
+- `pool_contributions`: PK (`pool_id`, `member_id`), `amount` numeric(12,2) в (0; цель], `transferred_at` | null, `created_at`, `updated_at`.
+- **Видят:** активные участники группы, **кроме получателя-участника**: сбор для себя он не видит ни строкой, ни в RPC, а RPC с его `pool_id` отвечают `NOT_FOUND`, как для несуществующего. Получатель ушёл до жеребьёвки — сбор удаляется вместе со взносами.
+
+RPC:
+- **`create_pool(p_group_id, p_title, p_target_amount, p_recipient_member_id?, p_recipient_name?, p_note?)` → uuid** — любой участник. Получатель: активный участник этой группы, не сам создатель, либо имя человека не из группы. Не больше 10 открытых сборов на создателя. Ошибки: `NOT_MEMBER`, `VALIDATION_FAILED` (`title`, `target_amount`, `note`, `recipient`, `recipient_member_id`, `recipient_name`, `pool_limit`).
+- **`pledge_to_pool(p_pool_id, p_amount)` → void** — обещать или изменить свой взнос; новая сумма снимает отметку «перевёл». Ошибки: `NOT_FOUND`, `POOL_LOCKED`, `VALIDATION_FAILED` (`amount`: > 0, ≤ цели, ≤ 2 знаков).
+- **`set_contribution_transferred(p_pool_id, p_transferred)` → void** — отметить свой взнос переведённым или снять отметку. Ошибки: `NOT_FOUND` (нет своего взноса), `POOL_LOCKED`.
+- **`withdraw_contribution(p_pool_id)` → void** — отозвать свой взнос (повтор безопасен). Ошибки: `NOT_FOUND`, `POOL_LOCKED`.
+- **`set_pool_status(p_pool_id, p_status)` → void** — создатель (вышел — организатор): `collecting ⇄ collected → bought`, `collecting | collected → cancelled`; `bought` и `cancelled` окончательны. Ошибки: `NOT_FOUND`, `VALIDATION_FAILED` (`status`), `NOT_POOL_CREATOR`, `POOL_LOCKED`.
+- **`get_group_pools(p_group_id)` → `[{ pool_id, title, note, target_amount, currency, status, recipient_member_id, recipient_name, creator_member_id, creator_name, can_manage, pledged_total, transferred_total, contributor_count, my_amount, my_transferred_at, created_at }]`** — открытые сборы первыми, новые выше; `recipient_name` у участника — его текущее имя (у ушедшего `null`). Ошибка `NOT_MEMBER`.
+- **`get_pool_contributions(p_group_id)` → `[{ pool_id, member_id, display_name, avatar_url, amount, transferred_at, is_me }]`** — взносы всех видимых сборов группы; у ушедших имя и аватар `null`. Ошибка `NOT_MEMBER`.
+- Уведомлений складчина не шлёт. Тест: `supabase/tests/pool.mjs`.
 
 ---
 
@@ -437,6 +458,7 @@ supabase.channel(`chat:${chatId}`)
 - v1.6 (2026-12-05): уведомления на проде: таблица `notifications` (лента + очередь писем), триггеры событий, напоминания, отправка через Brevo API из pg_cron; `mark_notifications_read`. Ждёт ключ Brevo в Vault.
 - v1.7 (2026-12-05): письма уведомлений через Mailjet вместо Brevo (без своего домена, один подтверждённый отправитель); коды входа через Gmail SMTP.
 - v1.8 (2026-12-06): bucket `avatars` на проде (проверено: своя папка да, чужая и аноним нет, > 2 МБ и не картинки нет, публичное чтение да).
+- v1.13 (2026-12-06): бонус «Групповая складчина» (3.11): таблицы `pools`, `pool_contributions`, RPC `create_pool`, `pledge_to_pool`, `set_contribution_transferred`, `withdraw_contribution`, `set_pool_status`, `get_group_pools`, `get_pool_contributions`; получатель-участник не видит сбор для себя; новые коды ошибок `POOL_LOCKED`, `NOT_POOL_CREATOR`. Миграция `20261206065750_group_pool.sql`, на прод не применена.
 - v1.12 (2026-12-06): бонус 3 «благодарность с фото»: таблица `thanks` (chat_id, body ≤ 500, photo_path `{uid}/{chat_id}.jpg`), RPC `send_thanks(p_chat_id, p_body, p_photo_path)` только для получателя чата, приватный бакет `thanks` (читают обе стороны чата), уведомление Санте `thanks_received`.
 - v1.11 (2026-12-06): картинки вишлиста только из бакета `wishlist`, аватар только из нашего проекта; RPC `reset_demo()` (только демо-герой, раз в минуту), ночной сброс удаляет только группы демо-героев; демо-герои переименованы.
 - v1.10 (2026-12-06): бонус 2 «Товар по ссылке»: `/api/unfurl`, новые поля `wishlist_items` (`price`, `currency`, `brand`, `specs`), код ошибки `UNFURL_FAILED`.

@@ -386,6 +386,115 @@ export type Database = {
           },
         ]
       }
+      pool_contributions: {
+        Row: {
+          amount: number
+          created_at: string
+          member_id: string
+          pool_id: string
+          transferred_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          member_id: string
+          pool_id: string
+          transferred_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          member_id?: string
+          pool_id?: string
+          transferred_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pool_contributions_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pool_contributions_pool_id_fkey"
+            columns: ["pool_id"]
+            isOneToOne: false
+            referencedRelation: "pools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pools: {
+        Row: {
+          created_at: string
+          creator_member_id: string | null
+          currency: string
+          group_id: string
+          id: string
+          note: string | null
+          recipient_member_id: string | null
+          recipient_name: string | null
+          status: string
+          target_amount: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          creator_member_id?: string | null
+          currency: string
+          group_id: string
+          id?: string
+          note?: string | null
+          recipient_member_id?: string | null
+          recipient_name?: string | null
+          status?: string
+          target_amount: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          creator_member_id?: string | null
+          currency?: string
+          group_id?: string
+          id?: string
+          note?: string | null
+          recipient_member_id?: string | null
+          recipient_name?: string | null
+          status?: string
+          target_amount?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pools_creator_member_id_fkey"
+            columns: ["creator_member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pools_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pools_recipient_member_id_fkey"
+            columns: ["recipient_member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -581,6 +690,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_pool: {
+        Args: {
+          p_group_id: string
+          p_note?: string
+          p_recipient_member_id?: string
+          p_recipient_name?: string
+          p_target_amount: number
+          p_title: string
+        }
+        Returns: string
+      }
       delete_group: { Args: { p_group_id: string }; Returns: undefined }
       delete_my_account: {
         Args: Record<PropertyKey, never>
@@ -605,6 +725,28 @@ export type Database = {
           role: string
           status: string
           wishlist_filled: boolean
+        }[]
+      }
+      get_group_pools: {
+        Args: { p_group_id: string }
+        Returns: {
+          can_manage: boolean
+          contributor_count: number
+          created_at: string
+          creator_member_id: string | null
+          creator_name: string | null
+          currency: string
+          my_amount: number | null
+          my_transferred_at: string | null
+          note: string | null
+          pledged_total: number
+          pool_id: string
+          recipient_member_id: string | null
+          recipient_name: string | null
+          status: string
+          target_amount: number
+          title: string
+          transferred_total: number
         }[]
       }
       get_group_progress: {
@@ -655,6 +797,18 @@ export type Database = {
         }[]
       }
       get_my_member_id: { Args: { p_group_id: string }; Returns: string }
+      get_pool_contributions: {
+        Args: { p_group_id: string }
+        Returns: {
+          amount: number
+          avatar_url: string | null
+          display_name: string | null
+          is_me: boolean
+          member_id: string
+          pool_id: string
+          transferred_at: string | null
+        }[]
+      }
       get_reveals: {
         Args: { p_group_id: string }
         Returns: {
@@ -699,6 +853,10 @@ export type Database = {
       }
       mark_chat_read: { Args: { p_chat_id: string }; Returns: undefined }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
+      pledge_to_pool: {
+        Args: { p_amount: number; p_pool_id: string }
+        Returns: undefined
+      }
       remove_exclusion: { Args: { p_set_id: string }; Returns: undefined }
       remove_member: {
         Args: { p_group_id: string; p_member_id: string }
@@ -754,6 +912,14 @@ export type Database = {
         Args: { p_group_id: string; p_value: boolean }
         Returns: undefined
       }
+      set_contribution_transferred: {
+        Args: { p_pool_id: string; p_transferred: boolean }
+        Returns: undefined
+      }
+      set_pool_status: {
+        Args: { p_pool_id: string; p_status: string }
+        Returns: undefined
+      }
       set_received: {
         Args: { p_group_id: string; p_value: boolean }
         Returns: undefined
@@ -801,6 +967,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      withdraw_contribution: {
+        Args: { p_pool_id: string }
+        Returns: undefined
       }
     }
     Enums: {

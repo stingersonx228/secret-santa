@@ -147,7 +147,7 @@
       "cta": "Suggest ideas",
       "again": "More ideas",
       "loading": "Thinking…",
-      "sourceAi": "Ideas suggested by AI (Claude) from the wishlist and budget.",
+      "sourceAi": "Ideas suggested by AI from the wishlist and budget.",
       "sourceFallback": "Ideas put together from the wishlist and budget.",
       "failed": "Couldn't come up with ideas. Try again.",
       "rateLimited": "Too many requests. Wait a couple of minutes."

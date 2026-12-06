@@ -4,7 +4,8 @@ import { z } from "zod";
 
 // Бонус ТЗ «Подсказка подарка с ИИ»: идеи по вишлисту, интересам и бюджету получателя.
 // В модель уходит только то, что нужно для идей: пункты вишлиста, «что не дарить», размеры, бюджет и язык.
-// Ни имени получателя, ни имени дарителя, ни названия группы. Без ключа идеи собираются из вишлиста по правилам.
+// Ни имени получателя, ни имени дарителя, ни названия группы. Поставщик по наличию ключа: Gemini (GEMINI_API_KEY),
+// иначе Claude (ANTHROPIC_API_KEY); без ключей идеи собираются из вишлиста по правилам.
 
 export const ideaSchema = z.object({
   title: z.string().min(1).max(80),
@@ -49,8 +50,60 @@ ${items}
 
 const client = process.env.ANTHROPIC_API_KEY ? new Anthropic({ timeout: 25_000, maxRetries: 1 }) : null;
 
-/** Идеи от Claude или null, если ключа нет, модель отказала или ответ не прошёл проверку. */
+/** Идеи от ИИ или null, если ключей нет, модель отказала или ответ не прошёл проверку. */
 export async function aiGiftIdeas(input: IdeaInput): Promise<Idea[] | null> {
+  if (process.env.GEMINI_API_KEY) return geminiGiftIdeas(input, process.env.GEMINI_API_KEY);
+  return claudeGiftIdeas(input);
+}
+
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+
+// Gemini через официальный REST API: ответ строго JSON по схеме, потом та же проверка zod, что и у Claude.
+async function geminiGiftIdeas(input: IdeaInput, key: string): Promise<Idea[] | null> {
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      signal: AbortSignal.timeout(25_000),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{ role: "user", parts: [{ text: prompt(input) }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              ideas: {
+                type: "ARRAY",
+                minItems: 3,
+                maxItems: 5,
+                items: {
+                  type: "OBJECT",
+                  properties: { title: { type: "STRING" }, why: { type: "STRING" }, price: { type: "STRING" } },
+                  required: ["title", "why", "price"],
+                },
+              },
+            },
+            required: ["ideas"],
+          },
+        },
+      }),
+    });
+    if (!res.ok) {
+      console.error(`gift ideas: Gemini HTTP ${res.status}`);
+      return null;
+    }
+    const data = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+    const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+    const parsed = ideasSchema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data.ideas : null;
+  } catch {
+    console.error("gift ideas: Gemini request failed");
+    return null;
+  }
+}
+
+async function claudeGiftIdeas(input: IdeaInput): Promise<Idea[] | null> {
   if (!client) return null;
   try {
     const response = await client.messages.parse({

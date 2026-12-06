@@ -72,7 +72,7 @@ function safeLookup(hostname: string, options: { all?: boolean; family?: number 
   });
 }
 
-export type Expect = "html" | "json" | "image";
+export type Expect = "html" | "json" | "image" | "relay";
 
 export type FetchedPage = { url: URL; contentType: string; body: Buffer };
 
@@ -84,6 +84,7 @@ const ACCEPT: Record<Expect, string> = {
   html: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
   json: "application/json",
   image: "image/webp,image/png,image/jpeg;q=0.9",
+  relay: "text/plain,text/html;q=0.9",
 };
 
 /** Картинки, которые мы готовы хранить у себя. */
@@ -92,12 +93,14 @@ export const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image
 function typeAllowed(contentType: string, expect: Expect) {
   const type = contentType.split(";")[0].trim().toLowerCase();
   if (expect === "image") return type in IMAGE_TYPES;
+  // Ридер страниц отдаёт исходный HTML как text/plain.
+  if (expect === "relay") return type === "text/plain" || type === "text/html";
   return expect === "html" ? type === "text/html" || type === "application/xhtml+xml" : type === "application/json" || type === "text/plain";
 }
 
 type Raw = { status: number; location: string | null; contentType: string; body: Buffer };
 
-function requestOnce(url: URL, expect: Expect, signal: AbortSignal): Promise<Raw> {
+function requestOnce(url: URL, expect: Expect, signal: AbortSignal, extraHeaders: Record<string, string> = {}): Promise<Raw> {
   return new Promise((resolve, reject) => {
     const client = url.protocol === "https:" ? https : http;
     const req = client.request(
@@ -112,6 +115,7 @@ function requestOnce(url: URL, expect: Expect, signal: AbortSignal): Promise<Raw
           Accept: ACCEPT[expect],
           "Accept-Language": "ru,kk;q=0.9,en;q=0.8",
           "Accept-Encoding": "gzip, deflate, br",
+          ...extraHeaders,
         },
       },
       (res) => {
@@ -163,10 +167,15 @@ function requestOnce(url: URL, expect: Expect, signal: AbortSignal): Promise<Raw
  * Безопасно скачать страницу: только http(s) на стандартных портах, только публичные адреса,
  * не больше 3 редиректов, 5 секунд на всё, не больше 2 МБ, только ожидаемый тип ответа.
  */
-export async function safeFetch(raw: string | URL, expect: Expect, signal: AbortSignal = AbortSignal.timeout(TIMEOUT_MS)): Promise<FetchedPage> {
+export async function safeFetch(
+  raw: string | URL,
+  expect: Expect,
+  signal: AbortSignal = AbortSignal.timeout(TIMEOUT_MS),
+  extraHeaders: Record<string, string> = {},
+): Promise<FetchedPage> {
   let url = checkUrl(raw);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
-    const res = await requestOnce(url, expect, signal);
+    const res = await requestOnce(url, expect, signal, extraHeaders);
     if (!res.location) return { url, contentType: res.contentType, body: res.body };
     url = checkUrl(new URL(res.location, url));
   }

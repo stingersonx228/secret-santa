@@ -293,7 +293,8 @@
     },
     "demoBanner": "Shared demo group: every guest sees it.",
     "demoReset": "Reset demo",
-    "demoResetConfirm": "Restore all demo groups to their original state? Everyone currently in the demo will see it."
+    "demoResetConfirm": "Restore all demo groups to their original state? Everyone currently in the demo will see it.",
+    "bulbDrawn": "{name}: in the game, pair assigned"
   },
   "groupForm": {
     "titleNew": "New group",
@@ -361,7 +362,7 @@
     "clearCard": "Remove",
     "withinBudget": "Within budget",
     "overBudget": "{amount} over budget",
-    "linkHint": "A link to Kaspi, Wildberries or another store: we'll fill in the name, photo and price."
+    "linkHint": "A link to Kaspi, Wildberries or another store: we'll fill in the name, photo and specs, and the price if the store shares it."
   },
   "exclusions": {
     "title": "Exclusions",
@@ -404,6 +405,44 @@
     "emptyTitle": "All quiet for now",
     "emptyText": "Draw news, messages from your Santa and gift-day reminders will show up here.",
     "markAll": "Mark all as read",
-    "unread": "Unread"
+    "unread": "Unread",
+    "kinds": {
+      "draw_done": {
+        "title": "The draw is done",
+        "body": "The draw in “{group}” is done. See who you are giving a gift to."
+      },
+      "draw_failed": {
+        "title": "The draw could not run",
+        "body": "The automatic draw in “{group}” is impossible with the current exclusions. Remove some of them and run it again."
+      },
+      "message_to_recipient": {
+        "title": "Your Secret Santa wrote to you",
+        "body": "New message in “{group}”."
+      },
+      "message_to_santa": {
+        "title": "New message from your giftee",
+        "body": "New message in “{group}”."
+      },
+      "recipient_left": {
+        "title": "Your giftee left the group",
+        "body": "Your giftee in “{group}” deleted their account. You no longer need a gift for them."
+      },
+      "new_recipient": {
+        "title": "You have a new giftee",
+        "body": "Someone left “{group}”, so you now give a gift to another person. Open the app to see who."
+      },
+      "exchange_soon_3d": {
+        "title": "3 days until the gift exchange",
+        "body": "The gift exchange in “{group}” is in 3 days."
+      },
+      "exchange_soon_1d": {
+        "title": "Gift exchange is tomorrow",
+        "body": "The gift exchange in “{group}” is tomorrow. Don't forget your gift!"
+      },
+      "thanks_received": {
+        "title": "You got a thank-you",
+        "body": "Your giftee in “{group}” sent a thank-you for the gift. Open the app to see it."
+      }
+    }
   }
 }

@@ -44,7 +44,13 @@ export function GroupForm({ initial }: { initial?: Initial }) {
   const makeSchema = (now: number) => z
     .object({
       name: z.string().trim().min(1, t("nameInvalid")).max(80, t("nameInvalid")),
-      budget: z.coerce.number({ error: t("budgetInvalid") }).positive(t("budgetInvalid")).max(9_999_999_999, t("budgetInvalid")),
+      // «1 500,50» и «1500.5» принимаем, «1e3» нет: только цифры, пробелы и один разделитель дробной части.
+      budget: z
+        .string()
+        .transform((v) => v.replace(/[\s\u00a0]/g, "").replace(",", "."))
+        .refine((v) => /^\d+(\.\d{1,2})?$/.test(v), t("budgetInvalid"))
+        .transform(Number)
+        .refine((v) => v > 0 && v <= 9_999_999_999, t("budgetInvalid")),
       currency: z.enum(CURRENCIES),
       drawAt: date,
       exchangeAt: date,

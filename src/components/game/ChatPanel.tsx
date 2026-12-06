@@ -124,20 +124,33 @@ export function ChatPanel({ chatId, groupId, myRole, peerName, initialMessages }
     };
   }, [chatId, myRole, catchUp]);
 
-  async function deliver(text: string, clientId: string) {
+  // Отправки идут строго по очереди: параллельные запросы приходили на сервер вразнобой,
+  // и сообщения, набранные подряд, вставали в чате в другом порядке (нашёл QA 06.12).
+  const sendQueue = useRef<Promise<void>>(Promise.resolve());
+  // На сенсорном экране нет Shift: Enter переносит строку, отправка только кнопкой.
+  const touch = useRef(false);
+  useEffect(() => {
+    touch.current = window.matchMedia("(pointer: coarse)").matches;
+  }, []);
+
+  function deliver(text: string, clientId: string) {
     setMessages((prev) =>
       prev.some((m) => m.client_id === clientId)
         ? prev.map((m) => (m.client_id === clientId ? { ...m, pending: true, failed: false } : m))
         : [...prev, { id: clientId, chat_id: chatId, author_role: myRole, body: text, client_id: clientId, created_at: new Date().toISOString(), pending: true }],
     );
-    // Повтор с тем же client_id сервер не задвоит (контракт 3.7).
-    const { data, error: rpcError } = await createClient().rpc("send_message", { p_chat_id: chatId, p_body: text, p_client_id: clientId });
-    if (rpcError || !data) {
-      setError(rpcError ? errorText(rpcError) : t("chat.sendFailed"));
-      setMessages((prev) => prev.map((m) => (m.client_id === clientId ? { ...m, pending: false, failed: true } : m)));
-      return;
-    }
-    setMessages((prev) => merge(prev, data));
+    sendQueue.current = sendQueue.current.then(async () => {
+      // Повтор с тем же client_id сервер не задвоит (контракт 3.7).
+      const { data, error: rpcError } = await createClient().rpc("send_message", { p_chat_id: chatId, p_body: text, p_client_id: clientId });
+      if (rpcError || !data) {
+        setError(rpcError ? errorText(rpcError) : t("chat.sendFailed"));
+        setMessages((prev) => prev.map((m) => (m.client_id === clientId ? { ...m, pending: false, failed: true } : m)));
+        return;
+      }
+      setError(null);
+      setMessages((prev) => merge(prev, data));
+    });
+    return sendQueue.current;
   }
 
   function send(e?: React.FormEvent) {
@@ -211,7 +224,7 @@ export function ChatPanel({ chatId, groupId, myRole, peerName, initialMessages }
             value={body}
             onChange={(e) => setBody(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !touch.current) {
                 e.preventDefault();
                 send();
               }

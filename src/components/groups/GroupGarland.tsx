@@ -19,7 +19,8 @@ export async function GroupGarland({ members, drawn }: { members: Member[]; draw
     return {
       id: m.member_id,
       state: lit ? "on" : m.is_me ? "pulse" : "off",
-      label: lit ? t("bulbFilled", { name }) : t("bulbEmpty", { name }),
+      // После жеребьёвки лампочка горит за участие в игре, а не за вишлист: подпись говорит то же, что и список.
+      label: drawn ? t("bulbDrawn", { name }) : lit ? t("bulbFilled", { name }) : t("bulbEmpty", { name }),
       caption: name.split(/\s+/)[0]?.slice(0, 10),
     };
   });

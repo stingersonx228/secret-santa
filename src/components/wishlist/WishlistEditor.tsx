@@ -98,6 +98,9 @@ export function WishlistEditor({ memberId, doNotGift, sizes, items, budget }: { 
 
   const addItem = async (event: FormEvent) => {
     event.preventDefault();
+    // Пока карточка грузится, не сохраняем: ответ пришёл бы после очистки формы и вернул в неё ссылку,
+    // название и уже загруженное фото, которое никуда не попадёт.
+    if (unfurl.pending) return;
     const parsed = itemSchema.safeParse(draft);
     if (!parsed.success) return setDraftErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
     setDraftErrors({});
@@ -206,7 +209,7 @@ export function WishlistEditor({ memberId, doNotGift, sizes, items, budget }: { 
             error={draftErrors.price}
           />
           <Field label={t("itemComment")} value={draft.comment} maxLength={500} onChange={(e) => setDraft({ ...draft, comment: e.target.value })} error={draftErrors.comment} />
-          <Button type="submit" variant="secondary" loading={adding}>{t("add")}</Button>
+          <Button type="submit" variant="secondary" loading={adding} disabled={unfurl.pending}>{t("add")}</Button>
         </form>
       </Card>
 

@@ -228,6 +228,17 @@
     "avatarType": "Подойдёт JPG, PNG или WebP.",
     "avatarSize": "Файл больше 2 МБ.",
     "avatarFailed": "Не удалось загрузить фото.",
+    "avatarPresetsTitle": "Или выберите готовую",
+    "avatarPreset": {
+      "reindeer": "Олень с красным носом",
+      "snowman": "Снеговик",
+      "santa-hat": "Шапка Санты",
+      "gift": "Подарок",
+      "fir-tree": "Ёлка",
+      "penguin": "Пингвин в шарфе",
+      "gingerbread": "Пряничный человечек",
+      "snow-owl": "Полярная сова"
+    },
     "language": "Язык интерфейса и писем",
     "logout": "Выйти",
     "deleteTitle": "Удалить аккаунт",

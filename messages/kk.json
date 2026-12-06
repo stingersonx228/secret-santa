@@ -228,6 +228,17 @@
     "avatarType": "JPG, PNG немесе WebP болуы керек.",
     "avatarSize": "Файл 2 МБ-тан үлкен.",
     "avatarFailed": "Суретті жүктеу мүмкін болмады.",
+    "avatarPresetsTitle": "Немесе дайынын таңдаңыз",
+    "avatarPreset": {
+      "reindeer": "Қызыл мұрынды бұғы",
+      "snowman": "Аққала",
+      "santa-hat": "Аяз атаның бөркі",
+      "gift": "Сыйлық",
+      "fir-tree": "Шырша",
+      "penguin": "Шарф таққан пингвин",
+      "gingerbread": "Зімбір печенье адамшық",
+      "snow-owl": "Ақ жапалақ"
+    },
     "language": "Интерфейс пен хаттардың тілі",
     "logout": "Шығу",
     "deleteTitle": "Аккаунтты жою",

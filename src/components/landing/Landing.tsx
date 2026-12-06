@@ -3,11 +3,13 @@
 import { MotionConfig } from "motion/react";
 import { HeroBulb, type HeroCopy } from "./HeroBulb";
 import { Features, type FeaturesCopy } from "./Features";
+import { Highlights, type HighlightsCopy } from "./Highlights";
 import { Faq, FallingToys, FinalCta, type Qa } from "./Sections";
 import { Steps, type StepsCopy } from "./Steps";
 
 export type LandingCopy = {
   hero: HeroCopy;
+  highlights: HighlightsCopy;
   features: FeaturesCopy;
   toysTitle: string;
   toysText: string;
@@ -25,6 +27,7 @@ export function Landing({ copy }: { copy: LandingCopy }) {
     <MotionConfig reducedMotion="user">
       <main className="relative bg-[#070c17] text-snow">
         <HeroBulb copy={copy.hero} />
+        <Highlights copy={copy.highlights} />
         <Features copy={copy.features} />
         <FallingToys title={copy.toysTitle} text={copy.toysText} />
         <Steps copy={copy.steps} />

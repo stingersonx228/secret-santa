@@ -414,6 +414,10 @@ export type Database = {
           created_at: string
           id: string
           image_url: string | null
+          brand: string | null
+          currency: string | null
+          price: number | null
+          specs: Json | null
           member_id: string
           position: number
           price_text: string | null
@@ -427,6 +431,10 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
+          brand?: string | null
+          currency?: string | null
+          price?: number | null
+          specs?: Json | null
           member_id: string
           position?: number
           price_text?: string | null
@@ -439,6 +447,10 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
+          brand?: string | null
+          currency?: string | null
+          price?: number | null
+          specs?: Json | null
           member_id?: string
           position?: number
           price_text?: string | null

@@ -295,7 +295,7 @@
     "addTitle": "Add an idea",
     "itemTitle": "What is it",
     "itemTitlePlaceholder": "e.g. warm gloves",
-    "itemUrl": "Link (optional)",
+    "itemUrl": "Product link (optional)",
     "itemPrice": "Approximate price",
     "itemComment": "Comment",
     "add": "Add",
@@ -309,7 +309,15 @@
     "sizesHint": "Clothes, shoes, rings — if it matters.",
     "save": "Save",
     "saved": "Saved.",
-    "tooLong": "The text is too long."
+    "tooLong": "The text is too long.",
+    "fetchFromLink": "Fetch",
+    "fetching": "Looking up the product…",
+    "fetched": "Product card is ready. Check it and add.",
+    "fetchFailed": "Couldn't fetch the product: the store blocks bots or this isn't a product page. Fill it in manually.",
+    "clearCard": "Remove",
+    "withinBudget": "Within budget",
+    "overBudget": "{amount} over budget",
+    "linkHint": "A link to Kaspi, Wildberries or another store: we'll fill in the name, photo and price."
   },
   "exclusions": {
     "title": "Exclusions",
@@ -344,7 +352,8 @@
     "CANNOT_REMOVE_SELF": "You can't remove yourself.",
     "RATE_LIMITED": "Too fast. Please wait a moment.",
     "DEMO_ACCOUNT": "The demo account can't be deleted. Sign in with your own email.",
-    "UNKNOWN": "Something went wrong. Please try again."
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "UNFURL_FAILED": "Couldn't fetch the product from the link."
   },
   "notifications": {
     "title": "Notifications",

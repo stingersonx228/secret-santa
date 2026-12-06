@@ -8,9 +8,7 @@ import { BoughtToggle } from "@/components/game/BoughtToggle";
 import { requireUser } from "@/lib/auth";
 import { errorCode } from "@/lib/errors";
 import { AlertIcon, ChatIcon, GiftIcon } from "@/components/icons";
-
-/** Только http(s): ссылку из чужого вишлиста не даём открыть как javascript: или data:. */
-const safeHref = (url: string) => (/^https?:\/\//i.test(url) ? url : null);
+import { WishlistItemView } from "@/components/wishlist/WishlistItemView";
 
 export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/gift">) {
   const { groupId } = await params;
@@ -27,15 +25,18 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
   }
 
   const memberId = assignment.receiver_member_id;
-  const [{ data: wishlist }, { data: items }] = await Promise.all([
+  const [{ data: wishlist }, { data: items }, { data: groups }] = await Promise.all([
     supabase.from("wishlists").select("do_not_gift, sizes").eq("member_id", memberId).maybeSingle(),
     supabase
       .from("wishlist_items")
-      .select("id, title, comment, url, price_text")
+      .select("id, title, comment, url, price_text, image_url, price, currency, brand, specs")
       .eq("member_id", memberId)
       .order("position")
       .order("created_at"),
+    supabase.rpc("get_my_groups"),
   ]);
+  const group = groups?.find((g) => g.group_id === groupId);
+  const budget = group ? { amount: Number(group.budget_amount), currency: group.budget_currency } : null;
   const hasItems = !!items && items.length > 0;
 
   return (
@@ -59,21 +60,11 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
         <h2 className="text-xl font-bold text-ink">{t("gift.wishlistTitle")}</h2>
         {hasItems ? (
           <ul className="flex flex-col divide-y divide-line">
-            {items.map((item) => {
-              const href = item.url ? safeHref(item.url) : null;
-              return (
-                <li key={item.id} className="py-3 first:pt-0 last:pb-0">
-                  <p className="font-semibold break-words text-ink">{item.title}</p>
-                  {item.price_text ? <p className="mt-0.5 text-sm text-muted">{item.price_text}</p> : null}
-                  {item.comment ? <p className="mt-1 text-sm break-words whitespace-pre-wrap text-muted">{item.comment}</p> : null}
-                  {href ? (
-                    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 inline-block text-sm font-semibold text-pine underline">
-                      {t("gift.link")} ↗
-                    </a>
-                  ) : null}
-                </li>
-              );
-            })}
+            {items.map((item) => (
+              <li key={item.id} className="py-3 first:pt-0 last:pb-0">
+                <WishlistItemView item={item} budget={budget} />
+              </li>
+            ))}
           </ul>
         ) : (
           <p className="text-muted">{t("gift.wishlistEmpty")}</p>

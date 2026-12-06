@@ -21,6 +21,11 @@ describe("safeNext", () => {
     expect(safeNext("https://evil.example")).toBe("/groups");
     expect(safeNext("//evil.example")).toBe("/groups");
     expect(safeNext("/\\evil.example")).toBe("/groups");
+    // Таб, перевод строки и смесь слэшей: браузер склеивает их в «//evil.example».
+    expect(safeNext("/\t/evil.example")).toBe("/groups");
+    expect(safeNext("/\n/evil.example")).toBe("/groups");
+    expect(safeNext("/\\/evil.example")).toBe("/groups");
+    expect(safeNext("\t//evil.example")).toBe("/groups");
     expect(safeNext(null)).toBe("/groups");
   });
 });

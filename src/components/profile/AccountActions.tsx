@@ -28,7 +28,9 @@ export function AccountActions({ userId, groupNames, ownedGroupIds, isDemo }: Pr
 
   const logout = async () => {
     setPending("logout");
-    await createClient().auth.signOut();
+    // Только это устройство: по умолчанию signOut отзывает все сессии, и выход под общим демо-героем
+    // выбил бы его у всех, кто сейчас в нём играет.
+    await createClient().auth.signOut({ scope: "local" });
     router.replace("/");
     router.refresh();
   };

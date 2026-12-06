@@ -18,8 +18,20 @@ export function errorCode(error: MaybeError): ErrorCode {
   return "UNKNOWN";
 }
 
-/** Только относительные пути внутри сайта, чтобы ?next= нельзя было увести на чужой домен. */
+const SELF = "https://self.invalid";
+
+/**
+ * Только пути внутри сайта, чтобы ?next= нельзя было увести на чужой домен. Сравниваем не строку, а то,
+ * как адрес поймёт браузер: парсер URL выкидывает табы и переводы строк и читает «\» как «/»,
+ * так что «/\t/evil.com» превращается в «//evil.com» (нашло жюри 06.12).
+ */
 export function safeNext(value: string | null | undefined, fallback = "/groups"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback;
-  return value;
+  if (!value || !value.startsWith("/")) return fallback;
+  try {
+    const url = new URL(value, SELF);
+    if (url.origin !== SELF) return fallback;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return fallback;
+  }
 }

@@ -10,12 +10,12 @@ import { Field } from "@/components/ui/Field";
 import { createClient } from "@/lib/supabase/client";
 
 const HEROES = [
-  { id: "aliya", ru: "Алия", en: "Aliya", role: "organizer" },
-  { id: "bekzat", ru: "Бекзат", en: "Bekzat" },
-  { id: "dana", ru: "Дана", en: "Dana" },
-  { id: "erlan", ru: "Ерлан", en: "Erlan" },
-  { id: "zhanar", ru: "Жанар", en: "Zhanar" },
-  { id: "timur", ru: "Тимур", en: "Timur" },
+  { id: "tomiris", ru: "Томирис", en: "Tomiris", role: "organizer" },
+  { id: "askhat", ru: "Асхат", en: "Askhat" },
+  { id: "malika", ru: "Малика", en: "Malika" },
+  { id: "ilyas", ru: "Ильяс", en: "Ilyas" },
+  { id: "aisulu", ru: "Айсулу", en: "Aisulu" },
+  { id: "rustem", ru: "Рустем", en: "Rustem" },
 ] as const;
 
 const emailSchema = z.email();

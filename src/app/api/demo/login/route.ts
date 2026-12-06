@@ -8,7 +8,7 @@ import type { Database } from "../../../../../supabase/database.types";
 // Демо-вход «Войти как…» (контракт §5.1). Пароль демо-аккаунтов живёт только на сервере.
 // service_role здесь не нужен: обычный вход по паролю, дальше те же RLS, что у всех.
 
-const HEROES = ["aliya", "bekzat", "dana", "erlan", "zhanar", "timur"] as const;
+const HEROES = ["tomiris", "askhat", "malika", "ilyas", "aisulu", "rustem"] as const;
 
 const bodySchema = z.object({ hero: z.enum(HEROES) });
 

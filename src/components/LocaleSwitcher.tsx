@@ -33,7 +33,8 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   const choose = (locale: Locale) => {
     if (locale === current) return;
     startTransition(async () => {
-      const result = await setLocale(locale);
+      // Ошибка серверного действия внутри перехода уходила в ближайший error boundary и роняла страницу.
+      const result = await setLocale(locale).catch(() => ({ ok: false }));
       if (result.ok) router.refresh();
     });
   };

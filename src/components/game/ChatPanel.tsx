@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useErrorText } from "@/components/useErrorText";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "../../../supabase/database.types";
+import { AlertIcon, SendIcon } from "@/components/icons";
 
 type Row = Database["public"]["Tables"]["messages"]["Row"];
 type Message = Row & { pending?: boolean; failed?: boolean };
@@ -146,7 +147,8 @@ export function ChatPanel({ chatId, groupId, myRole, peerName, initialMessages }
                 <p className="break-words whitespace-pre-wrap">{msg.body}</p>
                 {msg.failed ? (
                   <button type="button" onClick={() => void deliver(msg.body, msg.client_id ?? msg.id)} className="mt-1 text-xs font-semibold underline">
-                    ⚠ {t("chat.sendFailed")}
+                    <AlertIcon aria-hidden className="mr-1 inline size-3.5 align-[-2px]" />
+                    {t("chat.sendFailed")}
                   </button>
                 ) : (
                   <p className={`mt-1 text-xs opacity-60 ${mine ? "text-right" : ""}`}>
@@ -185,9 +187,9 @@ export function ChatPanel({ chatId, groupId, myRole, peerName, initialMessages }
           type="submit"
           disabled={!body.trim()}
           aria-label={t("chat.send")}
-          className="grid size-12 shrink-0 place-items-center rounded-(--radius-control) bg-pine text-lg text-cream transition-colors hover:bg-pine-dark disabled:opacity-40"
+          className="grid size-12 shrink-0 place-items-center rounded-(--radius-control) bg-pine text-cream transition-colors hover:bg-pine-dark disabled:opacity-40"
         >
-          ➤
+          <SendIcon aria-hidden className="size-5" />
         </button>
       </form>
     </div>

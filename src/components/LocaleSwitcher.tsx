@@ -42,7 +42,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
             lang={locale}
             onClick={() => choose(locale)}
             className={cn(
-              "min-h-10 min-w-12 rounded-full px-3 text-sm font-semibold transition-colors duration-200",
+              "min-h-10 min-w-10 rounded-full px-2 text-sm sm:min-w-12 sm:px-3 font-semibold transition-colors duration-200",
               active ? "bg-amber text-amber-ink" : "text-frost hover:text-snow",
               pending && !active && "opacity-60",
             )}

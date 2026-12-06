@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
 import { WoodTitle } from "@/components/WoodTitle";
-import { BellIcon } from "@/components/icons";
+import { AlertIcon, BellIcon } from "@/components/icons";
 import { MarkAllRead } from "@/components/notifications/MarkAllRead";
 import { Card } from "@/components/ui/Card";
 import { StateMessage } from "@/components/ui/StateMessage";
@@ -34,7 +34,7 @@ export default async function NotificationsPage() {
       <main className="app-rise mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 pt-4 pb-16">
         <div><WoodTitle>{t("title")}</WoodTitle></div>
         {error ? (
-          <StateMessage tone="error" icon="!" title={tc("errorTitle")} text={tc("errorText")} />
+          <StateMessage tone="error" icon={<AlertIcon className="size-7" />} title={tc("errorTitle")} text={tc("errorText")} />
         ) : !items?.length ? (
           <StateMessage icon={<BellIcon className="size-7" />} title={t("emptyTitle")} text={t("emptyText")} />
         ) : (

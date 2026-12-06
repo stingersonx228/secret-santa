@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
 
 type Props = { groupId: string; status: string; role: string; hasAssignment: boolean; unreadGift?: number; unreadSanta?: number };
@@ -14,6 +15,31 @@ export function GroupNav({ groupId, status, role, hasAssignment, unreadGift = 0,
   const base = `/groups/${groupId}`;
   const drawn = status === "drawn";
   const organizer = role === "organizer";
+  const listRef = useRef<HTMLUListElement>(null);
+  // Какие края ленты вкладок уходят за экран: там рисуем затухание, чтобы было видно, что лента листается.
+  const [edges, setEdges] = useState({ start: false, end: false });
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const update = () =>
+      setEdges({ start: el.scrollLeft > 4, end: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    // Активная вкладка (например «Раскрытие» в конце ленты) всегда на виду.
+    const active = el.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active) el.scrollLeft = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
+    const frame = requestAnimationFrame(update);
+    el.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, [pathname]);
+
+  const fade = 28;
+  const mask = `linear-gradient(to right, ${edges.start ? "transparent" : "#000"} 0, #000 ${fade}px, #000 calc(100% - ${fade}px), ${edges.end ? "transparent" : "#000"} 100%)`;
   // [ссылка, подпись, показывать, непрочитанные]
   const tabs: Array<[string, string, boolean, number]> = [
     [base, t("overview"), true, 0],
@@ -29,7 +55,11 @@ export function GroupNav({ groupId, status, role, hasAssignment, unreadGift = 0,
 
   return (
     <nav aria-label={t("label")} className="border-b border-line">
-      <ul className="mx-auto flex max-w-3xl overflow-x-auto px-2 sm:px-4">
+      <ul
+        ref={listRef}
+        className="mx-auto flex max-w-3xl overflow-x-auto [scrollbar-width:none] px-2 sm:px-4 [&::-webkit-scrollbar]:hidden"
+        style={{ maskImage: mask, WebkitMaskImage: mask }}
+      >
         {tabs.filter(([, , show]) => show).map(([href, label, , unread]) => {
           const active = href === base ? pathname === base : pathname.startsWith(href);
           return (

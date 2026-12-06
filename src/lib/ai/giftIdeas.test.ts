@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
-import { fallbackGiftIdeas, ideasSchema, type IdeaInput } from "./giftIdeas";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { aiGiftIdeas, fallbackGiftIdeas, ideasSchema, type IdeaInput } from "./giftIdeas";
 
 const base: IdeaInput = { items: [], doNotGift: "", sizes: "", budget: 10000, currency: "KZT", locale: "ru" };
 
@@ -22,5 +22,43 @@ describe("fallbackGiftIdeas", () => {
     expect(ideas.some((i) => /blanket|board game/i.test(i.title))).toBe(true);
     const amounts = ideas.map((i) => Number(i.price.replace(/[^\d]/g, "")));
     expect(Math.max(...amounts)).toBeLessThanOrEqual(5000);
+  });
+});
+
+describe("aiGiftIdeas через Gemini", () => {
+  const ideas = [
+    { title: "Набор акварели", why: "Рисует по вечерам.", price: "≈ 8 000 KZT" },
+    { title: "Скетчбук", why: "Под акварель.", price: "≈ 4 000 KZT" },
+    { title: "Кисти", why: "Хорошие кисти радуют.", price: "≈ 5 000 KZT" },
+  ];
+  const reply = (body: unknown, ok = true, status = 200) =>
+    vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => ({ ok, status, json: async () => body }) as Response);
+
+  beforeEach(() => {
+    process.env.GEMINI_API_KEY = "test-key";
+  });
+  afterEach(() => {
+    delete process.env.GEMINI_API_KEY;
+    vi.unstubAllGlobals();
+  });
+
+  it("отправляет вишлист без имён и разбирает JSON-ответ по схеме", async () => {
+    const fetchMock = reply({ candidates: [{ content: { parts: [{ text: JSON.stringify({ ideas }) }] } }] });
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await aiGiftIdeas({ ...base, items: [{ title: "Акварель", comment: "Можно детскую", brand: null }] });
+    expect(result).toEqual(ideas);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toContain("generativelanguage.googleapis.com");
+    expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-key");
+    const sent = String(init.body);
+    expect(sent).toContain("Акварель");
+    expect(sent).toContain("10000 KZT");
+  });
+
+  it("при ошибке HTTP или ответе не по схеме возвращает null (сработает запасной путь)", async () => {
+    vi.stubGlobal("fetch", reply({}, false, 429));
+    expect(await aiGiftIdeas(base)).toBeNull();
+    vi.stubGlobal("fetch", reply({ candidates: [{ content: { parts: [{ text: '{"ideas":[{"title":"x"}]}' }] } }] }));
+    expect(await aiGiftIdeas(base)).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 import { useErrorText } from "@/components/useErrorText";
 import { createClient } from "@/lib/supabase/client";
@@ -12,8 +12,8 @@ type Props = {
   value: boolean;
   onLabel: string;
   offLabel: string;
-  onIcon: string;
-  offIcon: string;
+  onIcon: ReactNode;
+  offIcon: ReactNode;
 };
 
 /** Обратимый статус пары. Оптимистично переключается; при ошибке откатывается и объясняет почему. */
@@ -47,7 +47,7 @@ export function StatusToggle({ groupId, rpc, value, onLabel, offLabel, onIcon, o
           optimistic ? "bg-pine text-cream" : "bg-pine-soft text-pine hover:bg-night-high",
         )}
       >
-        <span aria-hidden className="text-lg">{optimistic ? onIcon : offIcon}</span>
+        <span aria-hidden className="grid shrink-0 place-items-center">{optimistic ? onIcon : offIcon}</span>
         {optimistic ? onLabel : offLabel}
       </button>
       {error ? <p role="alert" className="text-sm text-berry">{error}</p> : null}

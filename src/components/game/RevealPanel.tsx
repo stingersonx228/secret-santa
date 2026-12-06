@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
+import { Garland, type Bulb } from "@/components/garland/Garland";
+import { ArrowRightIcon, GiftIcon, SantaHatIcon } from "@/components/icons";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { useErrorText } from "@/components/useErrorText";
@@ -27,6 +29,8 @@ type Props = {
 };
 
 const POLL_MS = 5000;
+// Праздничная гирлянда финала: чисто декоративная, все лампочки загораются волной.
+const FINALE: Bulb[] = Array.from({ length: 7 }, (_, i) => ({ id: `finale-${i}`, label: "", state: "on" }));
 
 export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment, initialReveals }: Props) {
   const t = useTranslations("game");
@@ -76,7 +80,9 @@ export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment
     <div className="flex flex-col gap-4">
       {assignment && !assignment.revealed ? (
         <div className="flex flex-col items-center gap-4 rounded-(--radius-card) bg-night-raised p-6 text-center ring-1 ring-wire">
-          <div aria-hidden className="reveal-sway text-5xl">🎄</div>
+          <span aria-hidden className="reveal-sway grid size-20 place-items-center rounded-full bg-amber/15 text-amber shadow-[0_0_48px_-8px_var(--color-amber)]">
+            <GiftIcon className="size-10" />
+          </span>
           <p className="text-muted">{t("reveal.hint")}</p>
           {open ? (
             <Button variant="danger" size="lg" className="w-full" loading={loading} onClick={reveal}>
@@ -92,11 +98,17 @@ export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment
       ) : null}
 
       {assignment?.revealed ? (
-        <div className={`flex items-center gap-4 rounded-(--radius-card) bg-night-raised p-6 ring-1 ring-wire ${justRevealed ? "reveal-pop" : ""}`}>
-          <Avatar name={assignment.receiver_display_name} url={assignment.receiver_avatar_url} size="lg" />
-          <div>
-            <p className="text-sm text-muted">{t("reveal.yourGiftee")}</p>
-            <p className="font-display text-2xl font-bold text-ink">{assignment.receiver_display_name}</p>
+        <div className={`flex flex-col gap-4 overflow-hidden rounded-(--radius-card) bg-night-raised px-6 pt-3 pb-6 ring-1 ring-amber/40 ${justRevealed ? "reveal-pop" : ""}`}>
+          {/* key перезапускает волну в момент раскрытия, а не только при открытии страницы. */}
+          <div aria-hidden key={justRevealed ? "now" : "before"} className="-mx-2">
+            <Garland bulbs={FINALE} label="" finale className="mx-auto max-w-md" />
+          </div>
+          <div className="flex items-center gap-4">
+            <Avatar name={assignment.receiver_display_name} url={assignment.receiver_avatar_url} size="lg" />
+            <div className="min-w-0">
+              <p className="text-sm text-muted">{t("reveal.yourGiftee")}</p>
+              <p className="font-display text-3xl font-bold break-words text-amber">{assignment.receiver_display_name}</p>
+            </div>
           </div>
         </div>
       ) : null}
@@ -105,14 +117,16 @@ export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment
         {mySanta ? (
           <>
             <Avatar name={mySanta.giver_display_name} url={mySanta.giver_avatar_url} size="lg" />
-            <div>
+            <div className="min-w-0">
               <p className="text-sm text-muted">{t("reveal.yourSanta")}</p>
-              <p className="font-display text-2xl font-bold text-ink">{mySanta.giver_display_name ?? "?"}</p>
+              <p className="font-display text-2xl font-bold break-words text-ink">{mySanta.giver_display_name ?? "?"}</p>
             </div>
           </>
         ) : (
           <>
-            <span aria-hidden className="grid size-16 place-items-center rounded-full bg-berry-soft text-3xl">🎅</span>
+            <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full bg-coral/15 text-coral">
+              <SantaHatIcon className="size-8" />
+            </span>
             <p className="text-muted">{t("reveal.yourSantaHidden")}</p>
           </>
         )}
@@ -128,7 +142,7 @@ export function RevealPanel({ groupId, exchangeAt, myMemberId, initialAssignment
               className="reveal-pop flex items-center gap-2 rounded-xl bg-night-raised px-4 py-2.5 text-sm ring-1 ring-wire"
             >
               <span className="flex-1 truncate font-semibold text-ink">{r.giver_display_name ?? "?"}</span>
-              <span aria-hidden className="text-muted">🎁→</span>
+              <ArrowRightIcon aria-hidden className="size-4 shrink-0 text-amber" />
               <span className="flex-1 truncate text-right text-ink">{r.receiver_display_name ?? "?"}</span>
             </li>
           ))}

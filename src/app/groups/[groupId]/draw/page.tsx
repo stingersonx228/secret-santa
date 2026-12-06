@@ -6,6 +6,7 @@ import { StateMessage } from "@/components/ui/StateMessage";
 import { DrawPanel } from "@/components/game/DrawPanel";
 import { requireUser } from "@/lib/auth";
 import { errorCode } from "@/lib/errors";
+import { AlertIcon, HourglassIcon } from "@/components/icons";
 
 export default async function DrawPage({ params }: PageProps<"/groups/[groupId]/draw">) {
   const { groupId } = await params;
@@ -20,7 +21,7 @@ export default async function DrawPage({ params }: PageProps<"/groups/[groupId]/
   const te = await getTranslations("errors");
 
   if (group.my_role !== "organizer") {
-    return <StateMessage icon="⏳" title={t("draw.waitingTitle")} text={t("draw.waitingText")} />;
+    return <StateMessage icon={<HourglassIcon className="size-6" />} title={t("draw.waitingTitle")} text={t("draw.waitingText")} />;
   }
 
   const [{ data: checkRows, error: checkError }, { data: members }] = await Promise.all([
@@ -29,7 +30,7 @@ export default async function DrawPage({ params }: PageProps<"/groups/[groupId]/
   ]);
   const check = checkRows?.[0];
   if (checkError || !check) {
-    return <StateMessage tone="error" icon="!" title={te(errorCode(checkError))} />;
+    return <StateMessage tone="error" icon={<AlertIcon className="size-7" />} title={te(errorCode(checkError))} />;
   }
 
   const names = new Map((members ?? []).map((m) => [m.member_id, m.display_name]));

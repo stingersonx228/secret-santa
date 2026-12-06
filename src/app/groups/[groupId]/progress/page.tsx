@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/Card";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { requireUser } from "@/lib/auth";
 import { errorCode } from "@/lib/errors";
+import { AlertIcon, GiftIcon, HourglassIcon, LockIcon, SparklesIcon } from "@/components/icons";
 
 export default async function ProgressPage({ params }: PageProps<"/groups/[groupId]/progress">) {
   const { groupId } = await params;
@@ -14,19 +15,19 @@ export default async function ProgressPage({ params }: PageProps<"/groups/[group
   const group = groups?.find((g) => g.group_id === groupId);
 
   if (group?.my_role !== "organizer") {
-    return <StateMessage icon="🔒" title={t("progress.forbiddenTitle")} text={t("progress.forbiddenText")} />;
+    return <StateMessage icon={<LockIcon className="size-6" />} title={t("progress.forbiddenTitle")} text={t("progress.forbiddenText")} />;
   }
 
   if (group.status !== "drawn") {
-    return <StateMessage icon="⏳" title={t("progress.noDrawTitle")} text={t("progress.noDrawText")} />;
+    return <StateMessage icon={<HourglassIcon className="size-6" />} title={t("progress.noDrawTitle")} text={t("progress.noDrawText")} />;
   }
 
   const { data: rows, error } = await supabase.rpc("get_group_progress", { p_group_id: groupId });
-  if (error) return <StateMessage tone="error" icon="!" title={te(errorCode(error))} />;
+  if (error) return <StateMessage tone="error" icon={<AlertIcon className="size-7" />} title={te(errorCode(error))} />;
   const progress = rows?.[0];
 
   if (!progress) {
-    return <StateMessage icon="🎁" title={t("progress.noDataTitle")} />;
+    return <StateMessage icon={<GiftIcon className="size-6" />} title={t("progress.noDataTitle")} />;
   }
 
   const { total, bought, received } = progress;
@@ -57,7 +58,7 @@ export default async function ProgressPage({ params }: PageProps<"/groups/[group
 
       {received === total && total > 0 && (
         <div className="rounded-2xl bg-gold-soft px-5 py-4 text-center">
-          <p className="text-2xl mb-1">🎉</p>
+          <SparklesIcon aria-hidden className="mx-auto mb-1 size-7 text-gold-text" />
           <p className="font-semibold text-gold-text">{t("progress.complete")}</p>
         </div>
       )}

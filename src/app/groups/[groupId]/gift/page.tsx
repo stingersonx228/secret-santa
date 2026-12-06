@@ -7,6 +7,7 @@ import { StateMessage } from "@/components/ui/StateMessage";
 import { BoughtToggle } from "@/components/game/BoughtToggle";
 import { requireUser } from "@/lib/auth";
 import { errorCode } from "@/lib/errors";
+import { AlertIcon, ChatIcon, GiftIcon } from "@/components/icons";
 
 /** Только http(s): ссылку из чужого вишлиста не даём открыть как javascript: или data:. */
 const safeHref = (url: string) => (/^https?:\/\//i.test(url) ? url : null);
@@ -18,11 +19,11 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
   const te = await getTranslations("errors");
 
   const { data: assignRows, error } = await supabase.rpc("get_my_assignment", { p_group_id: groupId });
-  if (error) return <StateMessage tone="error" icon="!" title={te(errorCode(error))} />;
+  if (error) return <StateMessage tone="error" icon={<AlertIcon className="size-7" />} title={te(errorCode(error))} />;
 
   const assignment = assignRows?.[0];
   if (!assignment) {
-    return <StateMessage icon="🎁" title={t("gift.noAssignmentTitle")} text={t("gift.noAssignmentText")} />;
+    return <StateMessage icon={<GiftIcon className="size-6" />} title={t("gift.noAssignmentTitle")} text={t("gift.noAssignmentText")} />;
   }
 
   const memberId = assignment.receiver_member_id;
@@ -49,7 +50,8 @@ export default async function GiftPage({ params }: PageProps<"/groups/[groupId]/
         </div>
         <BoughtToggle groupId={groupId} bought={assignment.bought} />
         <Link href={`/groups/${groupId}/chat/${assignment.chat_id}`} className={buttonClasses("secondary")}>
-          💬 {t("gift.chatLink")}
+          <ChatIcon aria-hidden className="size-5" />
+          {t("gift.chatLink")}
         </Link>
       </Card>
 

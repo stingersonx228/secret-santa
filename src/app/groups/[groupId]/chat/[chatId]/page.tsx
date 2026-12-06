@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { ChatPanel } from "@/components/game/ChatPanel";
 import { requireUser } from "@/lib/auth";
+import { AlertIcon } from "@/components/icons";
 
 const PAGE = 50;
 
@@ -18,7 +19,7 @@ export default async function ChatPage({ params }: PageProps<"/groups/[groupId]/
   const assignment = assignRows?.[0];
   const santaChat = santaRows?.[0];
   const myRole = assignment?.chat_id === chatId ? "santa" : santaChat?.chat_id === chatId ? "recipient" : null;
-  if (!myRole) return <StateMessage tone="error" icon="!" title={te("NOT_FOUND")} />;
+  if (!myRole) return <StateMessage tone="error" icon={<AlertIcon className="size-7" />} title={te("NOT_FOUND")} />;
 
   // Последние PAGE сообщений, в хронологическом порядке.
   const { data: latest, error } = await supabase
@@ -27,7 +28,7 @@ export default async function ChatPage({ params }: PageProps<"/groups/[groupId]/
     .eq("chat_id", chatId)
     .order("created_at", { ascending: false })
     .limit(PAGE);
-  if (error) return <StateMessage tone="error" icon="!" title={te("UNKNOWN")} />;
+  if (error) return <StateMessage tone="error" icon={<AlertIcon className="size-7" />} title={te("UNKNOWN")} />;
 
   await supabase.rpc("mark_chat_read", { p_chat_id: chatId });
 

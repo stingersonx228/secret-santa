@@ -3,6 +3,7 @@ import { StateMessage } from "@/components/ui/StateMessage";
 import { RevealPanel } from "@/components/game/RevealPanel";
 import { requireUser } from "@/lib/auth";
 import { errorCode } from "@/lib/errors";
+import { AlertIcon, GiftIcon } from "@/components/icons";
 
 export default async function RevealPage({ params }: PageProps<"/groups/[groupId]/reveal">) {
   const { groupId } = await params;
@@ -13,7 +14,7 @@ export default async function RevealPage({ params }: PageProps<"/groups/[groupId
   const { data: groups } = await supabase.rpc("get_my_groups");
   const group = groups?.find((g) => g.group_id === groupId);
   if (!group || group.status !== "drawn") {
-    return <StateMessage icon="🎁" title={t("reveal.noDrawTitle")} text={t("reveal.noDrawText")} />;
+    return <StateMessage icon={<GiftIcon className="size-6" />} title={t("reveal.noDrawTitle")} text={t("reveal.noDrawText")} />;
   }
 
   const [{ data: assignRows, error }, { data: revealRows }, { data: myMemberId }] = await Promise.all([
@@ -21,7 +22,7 @@ export default async function RevealPage({ params }: PageProps<"/groups/[groupId
     supabase.rpc("get_reveals", { p_group_id: groupId }),
     supabase.rpc("get_my_member_id", { p_group_id: groupId }),
   ]);
-  if (error) return <StateMessage tone="error" icon="!" title={te(errorCode(error))} />;
+  if (error) return <StateMessage tone="error" icon={<AlertIcon className="size-7" />} title={te(errorCode(error))} />;
   const assignment = assignRows?.[0];
 
   return (

@@ -41,7 +41,11 @@ export function AvatarUpload({ userId, name, url }: { userId: string; name: stri
       <Avatar name={name} url={url} size="lg" />
       <div className="flex flex-col gap-1">
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" tabIndex={-1} aria-hidden
-          onChange={(e) => upload(e.target.files?.[0])} />
+          onChange={(e) => {
+            void upload(e.target.files?.[0]);
+            // Сбрасываем выбор: иначе после ошибки тот же файл повторно не выбирался.
+            e.target.value = "";
+          }} />
         <Button variant="secondary" loading={pending} onClick={() => input.current?.click()}>{t("avatarChange")}</Button>
         <p className="text-sm text-muted">{t("avatarHint")}</p>
         {error ? <p role="alert" className="text-sm text-berry">{error}</p> : null}

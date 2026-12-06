@@ -93,7 +93,11 @@ export function ThanksForm({ chatId, userId, initialBody, initialPhotoUrl }: Pro
         ) : null}
         <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-(--radius-control) px-4 text-sm font-semibold text-snow border border-dashed border-wire-strong hover:bg-night-high">
           {preview ? t("thanks.changePhoto") : t("thanks.addPhoto")}
-          <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
+          <input type="file" accept="image/*" className="sr-only" onChange={(e) => {
+            pick(e.target.files?.[0]);
+            // Сбрасываем выбор: иначе тот же файл после «Убрать фото» или ошибки повторно не выбирался.
+            e.target.value = "";
+          }} />
         </label>
         <Button type="submit" loading={pending}>{sent ? t("thanks.update") : t("thanks.send")}</Button>
         {status ? <p role={status.error ? "alert" : "status"} className={status.error ? "text-sm text-coral" : "text-sm text-mint"}>{status.msg}</p> : null}

@@ -2,6 +2,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { z } from "zod";
 import { cn } from "@/components/ui/cn";
+import { isOwnWishlistImage } from "@/lib/storage/wishlistImage";
 import { specSchema } from "@/lib/unfurl/parse";
 
 export type WishlistItemData = {
@@ -46,10 +47,10 @@ export function WishlistItemView({ item, budget, action, className }: { item: Wi
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-start gap-3">
-        {item.image_url ? (
+        {isOwnWishlistImage(item.image_url) ? (
           // eslint-disable-next-line @next/next/no-img-element -- фото с сайта магазина, домены заранее неизвестны
           <img
-            src={item.image_url}
+            src={item.image_url!}
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"

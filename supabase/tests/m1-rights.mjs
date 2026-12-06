@@ -88,7 +88,10 @@ export default async function m1Rights(h) {
   await h.rejects(h.asUser(bekzat, `update public.profiles set display_name = '   ' where id = $1`, [bekzat]), /check constraint/);
   await h.rejects(h.asUser(bekzat, `update public.profiles set avatar_url = 'javascript:alert(1)' where id = $1`, [bekzat]), /check constraint/);
   // Аватар только из своей папки Storage: чужой сервер (трекинг-пиксель) и чужая папка не проходят.
-  const storage = 'https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/public/avatars';
+  const own = 'https://qbqnyujgkdqlrweylwmr.supabase.co/storage/v1/object/public';
+  const storage = `${own}/avatars`;
+  // Папка avatars в чужом проекте Supabase тоже не проходит.
+  await h.rejects(h.asUser(bekzat, `update public.profiles set avatar_url = $2 where id = $1`, [bekzat, `https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/public/avatars/${bekzat}/avatar.png`]), /check constraint/);
   await h.rejects(h.asUser(bekzat, `update public.profiles set avatar_url = 'https://example.com/x.png' where id = $1`, [bekzat]), /check constraint/);
   await h.rejects(h.asUser(bekzat, `update public.profiles set avatar_url = $2 where id = $1`, [bekzat, `${storage}/${dana}/avatar.png`]), /check constraint/);
   await h.asUser(bekzat, `update public.profiles set avatar_url = $2 where id = $1`, [bekzat, `${storage}/${bekzat}/avatar.png?v=1796532375354`]);
@@ -98,6 +101,13 @@ export default async function m1Rights(h) {
 
   // --- тест 5: вишлист видит только владелец и его Санта
   await h.asUser(bekzat, `insert into public.wishlist_items (member_id, title, url) values ($1, 'Термос', 'https://example.com')`, [mB]);
+  // Картинка-маячок: внешний адрес и чужая папка не проходят, своя папка бакета wishlist проходит.
+  const img = `${own}/wishlist/${bekzat}/${'0'.repeat(8)}-0000-4000-8000-${'0'.repeat(12)}.webp`;
+  await h.rejects(h.asUser(bekzat, `insert into public.wishlist_items (member_id, title, image_url) values ($1, 'Маячок', 'https://beacon.example.com/b.png')`, [mB]), { message: 'VALIDATION_FAILED' });
+  await h.rejects(h.asUser(bekzat, `insert into public.wishlist_items (member_id, title, image_url) values ($1, 'Чужая', $2)`, [mB, img.replace(bekzat, dana)]), { message: 'VALIDATION_FAILED' });
+  const okImg = await h.asUser(bekzat, `insert into public.wishlist_items (member_id, title, image_url) values ($1, 'С фото', $2) returning id`, [mB, img]);
+  await h.rejects(h.asUser(bekzat, `update public.wishlist_items set image_url = 'https://beacon.example.com/b.png' where id = $1`, [okImg.rows[0].id]), { message: 'VALIDATION_FAILED' });
+  await h.asUser(bekzat, `delete from public.wishlist_items where id = $1`, [okImg.rows[0].id]);
   await h.asUser(bekzat, `update public.wishlists set sizes = 'M' where member_id = $1`, [mB]);
   await h.rejects(
     h.asUser(dana, `insert into public.wishlist_items (member_id, title) values ($1, 'чужое')`, [mB]),

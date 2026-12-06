@@ -668,6 +668,10 @@ export type Database = {
           status: string
         }[]
       }
+      reset_demo: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       send_message: {
         Args: { p_body: string; p_chat_id: string; p_client_id: string }
         Returns: {

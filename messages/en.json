@@ -27,7 +27,7 @@
       "running": "Running…",
       "waitingTitle": "Organizers only",
       "waitingText": "Wait for the organizer to run the draw.",
-      "smallGroupWarning": "Small group — the result may be less random.",
+      "smallGroupWarning": "In a group of three anonymity is only nominal: by ruling out themselves and their giftee, everyone can work out their Santa. Invite at least one more person.",
       "impossibleTitle": "Draw not possible",
       "impossibleText": "The following participants have conflicting exclusions: {names}.",
       "confirm": "Run the draw now? It can't be undone: pairs are locked and nobody else can join.",
@@ -250,7 +250,10 @@
       "revealTitle": "Gift day is here!",
       "revealText": "Mark your gift as received and reveal who you were gifting. You'll see your own Santa once they reveal too.",
       "revealCta": "Go to reveal"
-    }
+    },
+    "demoBanner": "This is a demo group shared by all guests. If someone already ran the draw or changed things, restore the original state.",
+    "demoReset": "Reset demo",
+    "demoResetConfirm": "Restore all demo groups to their original state? Everyone currently in the demo will see it."
   },
   "groupForm": {
     "titleNew": "New group",

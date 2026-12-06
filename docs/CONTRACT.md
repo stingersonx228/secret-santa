@@ -102,7 +102,7 @@ Supabase-проект: `secret-santa`, ref `qbqnyujgkdqlrweylwmr`, регион 
 ### 1.4 `wishlists` и `wishlist_items` — вишлист участника в группе
 `wishlists` (одна строка на участника): `member_id` PK, `do_not_gift` text ≤ 1000, `sizes` text ≤ 500, `updated_at`.
 
-`wishlist_items`: `id`, `member_id`, `title` 1–120, `comment` ≤ 500 null, `url` ≤ 2000 null (только `http(s)://`), `image_url` null, `price_text` ≤ 40 null, `price` numeric > 0 null и `currency` ISO-код null (только парой), `brand` ≤ 80 null, `specs` jsonb null (массив `{name, value}`, до 6), `position` int, `created_at`, `updated_at`. Поля карточки заполняет бонус 2 (§3.10), участник может их править и сохраняет сам.
+`wishlist_items`: `id`, `member_id`, `title` 1–120, `comment` ≤ 500 null, `url` ≤ 2000 null (только `http(s)://`), `image_url` null, `price_text` ≤ 40 null, `price` numeric > 0 null и `currency` ISO-код null (только парой), `brand` ≤ 80 null, `specs` jsonb null (массив `{name, value}`, до 6), `position` int, `created_at`, `updated_at`. Поля карточки заполняет бонус 2 (§3.10), участник может их править и сохраняет сам. `image_url` принимается только как файл из папки владельца в публичном бакете `wishlist` нашего проекта (триггер `wishlist_items_own_image`): картинку кладёт `/api/unfurl`, чужие адреса не показываются, чтобы браузер дарителя не ходил на сервер получателя.
 
 - Видят: владелец **и его текущий даритель** (активная пара). Больше никто, включая организатора.
 - Пишет: только владелец, прямым `insert/update/delete` под RLS. Редактирование разрешено и после жеребьёвки.
@@ -424,5 +424,6 @@ supabase.channel(`chat:${chatId}`)
 - v1.6 (2026-12-05): уведомления на проде: таблица `notifications` (лента + очередь писем), триггеры событий, напоминания, отправка через Brevo API из pg_cron; `mark_notifications_read`. Ждёт ключ Brevo в Vault.
 - v1.7 (2026-12-05): письма уведомлений через Mailjet вместо Brevo (без своего домена, один подтверждённый отправитель); коды входа через Gmail SMTP.
 - v1.8 (2026-12-06): bucket `avatars` на проде (проверено: своя папка да, чужая и аноним нет, > 2 МБ и не картинки нет, публичное чтение да).
+- v1.11 (2026-12-06): картинки вишлиста только из бакета `wishlist`, аватар только из нашего проекта; RPC `reset_demo()` (только демо-герой, раз в минуту), ночной сброс удаляет только группы демо-героев; демо-герои переименованы.
 - v1.10 (2026-12-06): бонус 2 «Товар по ссылке»: `/api/unfurl`, новые поля `wishlist_items` (`price`, `currency`, `brand`, `specs`), код ошибки `UNFURL_FAILED`.
 - v1.9 (2026-12-06): защита демо-аккаунтов (по аудиту): нельзя удалить, нельзя сменить пароль и почту; ночной сброс демо. Новый код ошибки `DEMO_ACCOUNT`.

@@ -72,7 +72,7 @@ function safeLookup(hostname: string, options: { all?: boolean; family?: number 
   });
 }
 
-export type Expect = "html" | "json";
+export type Expect = "html" | "json" | "image";
 
 export type FetchedPage = { url: URL; contentType: string; body: Buffer };
 
@@ -83,10 +83,15 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const ACCEPT: Record<Expect, string> = {
   html: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
   json: "application/json",
+  image: "image/webp,image/png,image/jpeg;q=0.9",
 };
+
+/** Картинки, которые мы готовы хранить у себя. */
+export const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 function typeAllowed(contentType: string, expect: Expect) {
   const type = contentType.split(";")[0].trim().toLowerCase();
+  if (expect === "image") return type in IMAGE_TYPES;
   return expect === "html" ? type === "text/html" || type === "application/xhtml+xml" : type === "application/json" || type === "text/plain";
 }
 

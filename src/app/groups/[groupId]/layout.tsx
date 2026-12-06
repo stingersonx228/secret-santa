@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
+import { DemoBanner } from "@/components/groups/DemoBanner";
 import { GroupNav } from "@/components/groups/GroupNav";
 import { WoodTitle } from "@/components/WoodTitle";
 import { StateMessage } from "@/components/ui/StateMessage";
@@ -7,7 +8,8 @@ import { requireUser } from "@/lib/auth";
 
 export default async function GroupLayout({ children, params }: LayoutProps<"/groups/[groupId]">) {
   const { groupId } = await params;
-  const { supabase } = await requireUser(`/groups/${groupId}`);
+  const { supabase, user } = await requireUser(`/groups/${groupId}`);
+  const isDemo = user.email?.endsWith("@demo.santa.test") ?? false;
   const { data: groups } = await supabase.rpc("get_my_groups");
   const group = groups?.find((g) => g.group_id === groupId);
   const { data: unreadRows } = group?.status === "drawn"
@@ -25,6 +27,7 @@ export default async function GroupLayout({ children, params }: LayoutProps<"/gr
           <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-2 sm:px-6">
             <WoodTitle kicker={group.status === "drawn" ? t("statusDrawn") : t("statusOpen")}>{group.name}</WoodTitle>
           </div>
+          {isDemo ? <DemoBanner /> : null}
           <GroupNav
             groupId={groupId}
             status={group.status}

@@ -32,6 +32,22 @@ export default async function demoSeed(h) {
   h.assert.equal((await h.q('select display_name from public.profiles where id = $1', [rustem])).rows[0].display_name, 'Рустем');
   h.log('демо: группа до жеребьёвки, 6 участников, 4 вишлиста, 1 исключение, повтор без дублей');
 
+  // Группа живого человека, куда он позвал демо-героя, ночной сброс не трогает.
+  const real = await h.createUser({ email: 'real-owner@test.local' });
+  const realGroup = (await h.asUser(real, "select * from public.create_group('Живая', 1, 'KZT', now() + interval '1 day', now() + interval '2 days')")).rows[0];
+  await h.asUser(askhat, 'select * from public.join_group($1)', [realGroup.invite_code]);
+  await h.q('select private.seed_demo_data()');
+  h.assert.equal((await h.q('select count(*)::int n from public.groups where id = $1', [realGroup.id])).rows[0].n, 1, 'reseed deleted a real group');
+
+  // Кнопка «Сбросить демо»: только демо-герою и не чаще раза в минуту.
+  await h.rejects(h.asUser(real, 'select public.reset_demo()'), { message: 'NOT_FOUND' });
+  await h.rejects(h.asUser(malika, 'select public.reset_demo()'), { message: 'RATE_LIMITED' });
+  await h.q(`update public.groups set created_at = now() - interval '2 minutes' where owner_id in (select user_id from private.demo_heroes())`);
+  await h.asUser(malika, 'select public.reset_demo()');
+  h.assert.equal((await h.q(`select count(*)::int n from public.groups where name in ('Офис · до жеребьёвки', 'Друзья · пары готовы', 'Семья · день вручения')`)).rows[0].n, 3);
+  await h.q('delete from public.groups where id = $1', [realGroup.id]);
+  h.log('демо: сброс не трогает чужие группы, кнопка сброса только у демо-героя и раз в минуту');
+
   // После жеребьёвки: 6 пар, в каждом чате переписка, каждый видит только свою пару.
   const drawn = (await h.q(`select id from public.groups where name = 'Друзья · пары готовы'`)).rows[0].id;
   const stats = (await h.q(`select (select count(*)::int from public.assignments where group_id = $1) pairs,

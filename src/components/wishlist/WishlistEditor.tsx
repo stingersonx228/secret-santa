@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/Field";
 import { TextArea } from "@/components/ui/TextArea";
 import { useErrorText } from "@/components/useErrorText";
 import { createClient } from "@/lib/supabase/client";
+import { wishlistImagePath } from "@/lib/storage/wishlistImage";
 import { unfurledSchema, type Spec } from "@/lib/unfurl/parse";
 import { WishlistItemView, type Budget, type WishlistItemData } from "./WishlistItemView";
 
@@ -68,6 +69,7 @@ export function WishlistEditor({ memberId, doNotGift, sizes, items, budget }: { 
         return;
       }
       const item = parsed.data;
+      if (card.image_url && card.image_url !== item.image_url) dropImage(card.image_url);
       const priceText = item.price !== null && item.currency
         ? format.number(item.price, { style: "currency", currency: item.currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: item.price % 1 ? 2 : 0 })
         : null;
@@ -80,7 +82,14 @@ export function WishlistEditor({ memberId, doNotGift, sizes, items, budget }: { 
     }
   };
 
+  // Файл карточки, которую так и не сохранили, удаляем сразу: папка своя, права есть.
+  const dropImage = (url: string | null) => {
+    const path = wishlistImagePath(url);
+    if (path) void supabase.storage.from("wishlist").remove([path]);
+  };
+
   const clearCard = () => {
+    dropImage(card.image_url);
     setCard(NO_CARD);
     setUnfurl({ pending: false, msg: null, error: false });
   };
@@ -109,14 +118,17 @@ export function WishlistEditor({ memberId, doNotGift, sizes, items, budget }: { 
     setAdding(false);
     if (error) return setDraftErrors({ title: errorText(error) });
     setDraft(EMPTY_DRAFT);
-    clearCard();
+    setCard(NO_CARD);
+    setUnfurl({ pending: false, msg: null, error: false });
     router.refresh();
   };
 
   const removeItem = async (id: string) => {
     setBusyId(id);
     setListError(null);
+    const image = items.find((i) => i.id === id)?.image_url ?? null;
     const { error } = await supabase.from("wishlist_items").delete().eq("id", id);
+    if (!error) dropImage(image);
     setBusyId(null);
     if (error) return setListError(errorText(error));
     router.refresh();

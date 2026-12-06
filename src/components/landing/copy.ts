@@ -13,6 +13,16 @@ const ru: LandingCopy = {
     statement: "Кто кому дарит, знает только даритель.",
     statementSub: "Даже организатор не видит пар. Это проверяют автотесты, а не обещания.",
   },
+  highlights: {
+    title: "Сверх обычной жеребьёвки",
+    items: [
+      { title: "Олень Буран", text: "ИИ подберёт подарок по вишлисту и бюджету, не зная имён. Ссылки на Kaspi, WB и Ozon." },
+      { title: "Анонимность можно проверить", text: "Блок «Что видит организатор» показывает ответ сервера: ноль чужих пар." },
+      { title: "Двойная тайна", text: "Режим, где даритель не знает получателя до самого дня вручения." },
+      { title: "Telegram Mini App", text: "Весь сценарий прямо в Telegram, а уведомления присылает бот." },
+      { title: "Пробная группа с ботами", text: "Пройдите весь цикл за минуту: боты отвечают в чате." },
+    ],
+  },
   features: {
     title: "Всё, чтобы подарок попал в точку",
     wishlist: {
@@ -94,6 +104,16 @@ const kk: LandingCopy = {
     gather: "Команда жинау",
     statement: "Кім кімге сыйлайтынын тек сыйлаушы біледі.",
     statementSub: "Ұйымдастырушы да жұптарды көрмейді. Мұны уәде емес, автотесттер тексереді.",
+  },
+  highlights: {
+    title: "Кәдімгі жеребеден де көбі",
+    items: [
+      { title: "Буран бұғы", text: "ЖИ сыйлықты тілектер тізімі мен бюджетке қарай таңдайды, есімдерді білмейді. Kaspi, WB және Ozon сілтемелері." },
+      { title: "Анонимдікті тексеруге болады", text: "«Ұйымдастырушы не көреді» блогы сервер жауабын көрсетеді: бөтен жұп біреу де жоқ." },
+      { title: "Қос құпия", text: "Сыйлаушы алушысын сыйлық беру күніне дейін білмейтін режим." },
+      { title: "Telegram Mini App", text: "Бүкіл сценарий тікелей Telegram ішінде, хабарламаларды бот жібереді." },
+      { title: "Боттармен сынақ тобы", text: "Толық циклден бір минутта өтіңіз: боттар чатта жауап береді." },
+    ],
   },
   features: {
     title: "Сыйлық дәл тиюі үшін бәрі бар",
@@ -177,6 +197,16 @@ const en: LandingCopy = {
     gather: "Gather a team",
     statement: "Only the giver knows who gives to whom.",
     statementSub: "Even the organizer can't see the pairs. Automated tests check this, not promises.",
+  },
+  highlights: {
+    title: "More than a plain draw",
+    items: [
+      { title: "Buran the reindeer", text: "AI picks a gift from the wishlist and budget without knowing names. Links to Kaspi, WB and Ozon." },
+      { title: "Anonymity you can check", text: "The “What the organizer sees” block shows the server's answer: zero other people's pairs." },
+      { title: "Double secret", text: "A mode where the giver doesn't know their giftee until exchange day." },
+      { title: "Telegram Mini App", text: "The whole flow right inside Telegram, with notifications from the bot." },
+      { title: "Trial group with bots", text: "Run the whole cycle in a minute: the bots reply in the chat." },
+    ],
   },
   features: {
     title: "Everything to make the gift land",

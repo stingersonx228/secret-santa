@@ -513,3 +513,10 @@
   90% { transform: rotate(9deg) translateY(0); }
   95% { transform: rotate(-4deg); }
 }
+
+/* ---------- Полоса сильных сторон на лендинге ---------- */
+/* Лампочка горит всегда; мерцание только сверху, при «уменьшить движение» его гасит общее правило. */
+.highlight-bulb {
+  filter: drop-shadow(0 0 6px var(--hue)) drop-shadow(0 0 14px color-mix(in srgb, var(--hue) 55%, transparent));
+  animation: bulb-twinkle 3.4s ease-in-out infinite;
+}

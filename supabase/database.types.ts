@@ -709,6 +709,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      api_rate_hit: {
+        Args: { p_kind: string }
+        Returns: boolean
+      }
       add_exclusion: {
         Args: { p_group_id: string; p_member_ids: string[] }
         Returns: string

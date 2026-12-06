@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { aiGiftIdeas, fallbackGiftIdeas, type IdeaInput } from "@/lib/ai/giftIdeas";
 import { createClient } from "@/lib/supabase/server";
+import { rateLimited } from "@/lib/rateLimit";
 
 // «Подсказать идеи» на экране «Кому я дарю». Данные получателя читаются с токеном дарителя под RLS:
 // сервер видит ровно то, что даритель и так видит на экране, и не больше.
@@ -12,7 +13,8 @@ const bodySchema = z.object({ groupId: z.uuid() });
 const json = (status: number, body: Record<string, unknown>) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-// Не больше 6 запросов за 10 минут на пользователя: каждый вызов модели стоит денег.
+// Не больше 6 запросов за 10 минут на пользователя: каждый вызов модели стоит денег. Основной счётчик
+// в базе (rateLimited), этот, в памяти инстанса, страхует на случай сбоя RPC.
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = 6;
 const hits = new Map<string, number[]>();
@@ -35,7 +37,7 @@ export async function POST(request: NextRequest) {
 
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return json(400, { error: "VALIDATION_FAILED", details: "groupId" });
-  if (limited(user.id)) return json(429, { error: "RATE_LIMITED" });
+  if (await rateLimited(supabase, "gift_ideas", () => limited(user.id))) return json(429, { error: "RATE_LIMITED" });
 
   const groupId = body.data.groupId;
   const [{ data: assignment, error }, { data: groups }] = await Promise.all([

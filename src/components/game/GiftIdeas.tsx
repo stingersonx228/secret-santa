@@ -6,7 +6,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { SparklesIcon } from "@/components/icons";
+import { Reindeer } from "@/components/game/Reindeer";
 import { ideaSchema } from "@/lib/ai/giftIdeas";
 import { buildShopLinks } from "@/lib/shopLinks";
 
@@ -64,24 +64,33 @@ export function GiftIdeas({ groupId }: { groupId: string }) {
 
   return (
     <Card className="flex flex-col gap-4">
-      <div className="flex items-start gap-3">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-amber/15 text-amber">
-          <SparklesIcon className="size-5" />
+      <div className="flex items-center gap-3">
+        <span className="relative grid size-16 shrink-0 place-items-center rounded-full bg-night-high ring-1 ring-wire-strong shadow-[0_0_24px_-6px_rgb(255_90_79/0.55)]">
+          <Reindeer thinking={state.pending} className="size-14" />
         </span>
         <div className="min-w-0">
           <h2 className="text-xl font-bold text-ink">{t("ideas.title")}</h2>
           <p className="text-sm text-muted">{t("ideas.lead")}</p>
         </div>
       </div>
+      {state.pending ? (
+        <p role="status" className="self-start rounded-2xl rounded-tl-sm bg-night-high px-3 py-2 text-sm text-frost ring-1 ring-wire">
+          {t("ideas.thinking")}
+        </p>
+      ) : null}
       <AnimatePresence initial={false}>
         {state.data ? (
-          <motion.ol
+          <motion.div
             key={state.data.ideas.map((i) => i.title).join("|")}
             className="flex flex-col gap-2"
             initial={{ y: 8, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
+            <p className="self-start rounded-2xl rounded-tl-sm bg-night-high px-3 py-2 text-sm font-semibold text-snow ring-1 ring-wire">
+              {t("ideas.intro")}
+            </p>
+            <ol className="flex flex-col gap-2">
             {state.data.ideas.map((idea, i) => (
               <li key={`${i}-${idea.title}`} className="flex gap-3 rounded-xl bg-night-high/60 p-3 ring-1 ring-wire">
                 <span aria-hidden className="font-display text-lg font-bold text-amber">{i + 1}</span>
@@ -93,7 +102,8 @@ export function GiftIdeas({ groupId }: { groupId: string }) {
                 </div>
               </li>
             ))}
-          </motion.ol>
+            </ol>
+          </motion.div>
         ) : null}
       </AnimatePresence>
       {state.data ? <p className="text-xs text-muted">{state.data.source === "ai" ? t("ideas.sourceAi") : t("ideas.sourceFallback")}</p> : null}

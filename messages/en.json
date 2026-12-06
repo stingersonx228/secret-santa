@@ -150,17 +150,19 @@
       "hiddenLead": "This group is a double secret: the name opens on exchange day, the wishlist and chat are available now."
     },
     "ideas": {
-      "title": "Gift ideas",
-      "lead": "Based on the wishlist, interests and budget. No names are shared.",
-      "cta": "Suggest ideas",
-      "again": "More ideas",
-      "loading": "Thinking…",
-      "sourceAi": "Ideas suggested by AI from the wishlist and budget.",
-      "sourceFallback": "Ideas put together from the wishlist and budget.",
+      "title": "Buran the reindeer has ideas",
+      "lead": "He looks at the wishlist and budget and suggests gifts. He never learns names.",
+      "cta": "Ask Buran",
+      "again": "More ideas from Buran",
+      "loading": "Buran is thinking…",
+      "sourceAi": "Ideas suggested by Buran (AI) from the wishlist and budget.",
+      "sourceFallback": "Buran put ideas together from the wishlist and budget.",
       "failed": "Couldn't come up with ideas. Try again.",
       "rateLimited": "Too many requests. Wait a couple of minutes.",
       "shopFind": "Find on",
-      "shopLinkLabel": "Find “{title}” on {shop} (opens in a new tab)"
+      "shopLinkLabel": "Find “{title}” on {shop} (opens in a new tab)",
+      "intro": "Here's what I'd give:",
+      "thinking": "Buran is reading the wishlist and checking the budget…"
     }
   },
   "home": {

@@ -2,18 +2,22 @@ import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
 import { DemoBanner } from "@/components/groups/DemoBanner";
 import { GroupNav } from "@/components/groups/GroupNav";
+import { SandboxBanner } from "@/components/groups/SandboxBanner";
 import { WoodTitle } from "@/components/WoodTitle";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { requireUser } from "@/lib/auth";
 
+// Серверный рендер на каждый запрос: время сравниваем в момент запроса.
+const isPast = (iso: string) => new Date(iso).getTime() <= Date.now();
+
 export default async function GroupLayout({ children, params }: LayoutProps<"/groups/[groupId]">) {
   const { groupId } = await params;
-  const { supabase, user } = await requireUser(`/groups/${groupId}`);
+  const { supabase } = await requireUser(`/groups/${groupId}`);
+  const { data: groupRow } = await supabase.from("groups").select("owner_id, is_sandbox").eq("id", groupId).maybeSingle();
+  const isSandbox = groupRow?.is_sandbox ?? false;
   // Баннер сброса только в демо-группах (владелец — демо-герой), а не во всех группах демо-аккаунта.
-  const { data: owner } = user.email?.endsWith("@demo.santa.test")
-    ? await supabase.from("groups").select("owner_id").eq("id", groupId).maybeSingle()
-    : { data: null };
-  const isDemo = owner?.owner_id?.startsWith("de000000-0000-4000-8000-") ?? false;
+  // Пробная группа демо-героя личная: там свой баннер.
+  const isDemo = !isSandbox && (groupRow?.owner_id?.startsWith("de000000-0000-4000-8000-") ?? false);
   const { data: groups } = await supabase.rpc("get_my_groups");
   const group = groups?.find((g) => g.group_id === groupId);
   const { data: unreadRows } = group?.status === "drawn"
@@ -32,6 +36,14 @@ export default async function GroupLayout({ children, params }: LayoutProps<"/gr
             <WoodTitle kicker={group.status === "drawn" ? t("statusDrawn") : t("statusOpen")}>{group.name}</WoodTitle>
           </div>
           {isDemo ? <DemoBanner /> : null}
+          {isSandbox ? (
+            <SandboxBanner
+              groupId={groupId}
+              status={group.status}
+              isOrganizer={group.my_role === "organizer"}
+              exchangePassed={isPast(group.exchange_at)}
+            />
+          ) : null}
           <GroupNav
             groupId={groupId}
             status={group.status}

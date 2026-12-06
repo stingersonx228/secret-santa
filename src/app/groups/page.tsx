@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/AppHeader";
 import { WoodTitle } from "@/components/WoodTitle";
 import { JoinByCode } from "@/components/groups/JoinByCode";
+import { SandboxButton } from "@/components/groups/SandboxButton";
 import { GiftIcon } from "@/components/icons";
 import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -29,6 +30,7 @@ export default async function GroupsPage() {
           <WoodTitle>{t("title")}</WoodTitle>
           <Link href="/groups/new" className={buttonClasses("primary")}>{t("create")}</Link>
         </div>
+        <SandboxButton />
 
         {error ? (
           <StateMessage tone="error" title={t("loadFailed")} />

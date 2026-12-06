@@ -271,6 +271,7 @@ export type Database = {
           exchange_at: string
           id: string
           invite_code: string
+          is_sandbox: boolean
           name: string
           owner_id: string | null
           status: string
@@ -286,6 +287,7 @@ export type Database = {
           exchange_at: string
           id?: string
           invite_code: string
+          is_sandbox?: boolean
           name: string
           owner_id?: string | null
           status?: string
@@ -300,6 +302,7 @@ export type Database = {
           exchange_at?: string
           id?: string
           invite_code?: string
+          is_sandbox?: boolean
           name?: string
           owner_id?: string | null
           status?: string
@@ -735,6 +738,7 @@ export type Database = {
           exchange_at: string
           id: string
           invite_code: string
+          is_sandbox: boolean
           name: string
           owner_id: string | null
           status: string
@@ -745,6 +749,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      create_sandbox: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       create_pool: {
         Args: {
@@ -953,6 +961,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      sandbox_skip_to_exchange: {
+        Args: { p_group_id: string }
+        Returns: undefined
+      }
       send_thanks: {
         Args: { p_body: string; p_chat_id: string; p_photo_path?: string }
         Returns: {
@@ -1035,6 +1047,7 @@ export type Database = {
           exchange_at: string
           id: string
           invite_code: string
+          is_sandbox: boolean
           name: string
           owner_id: string | null
           status: string

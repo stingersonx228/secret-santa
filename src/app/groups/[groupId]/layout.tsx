@@ -51,6 +51,7 @@ export default async function GroupLayout({ children, params }: LayoutProps<"/gr
               status={group.status}
               isOrganizer={group.my_role === "organizer"}
               exchangePassed={isPast(group.exchange_at)}
+              sharedAccount={groupRow?.owner_id?.startsWith("de000000-0000-4000-8000-") ?? false}
             />
           ) : null}
           <GroupNav

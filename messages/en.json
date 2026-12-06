@@ -338,6 +338,7 @@
     "sandboxCreate": "Trial group with bots",
     "sandboxHint": "You and 5 bots: walk through the whole cycle yourself",
     "sandboxBanner": "Your private trial group, only you can see it. Bots reply in the chat.",
+    "sandboxBannerShared": "Trial group on a shared demo account: other guests signed in as this hero can see it too. Bots reply in the chat.",
     "sandboxDraw": "Run the draw",
     "sandboxSkip": "Skip to gift day",
     "demoBanner": "Shared demo group: every guest sees it.",

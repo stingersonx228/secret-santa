@@ -513,6 +513,14 @@
       "thanks_received": {
         "title": "You got a thank-you",
         "body": "Your giftee in “{group}” sent a thank-you for the gift. Open the app to see it."
+      },
+      "delivery_point_set": {
+        "title": "Your giftee chose a pickup point",
+        "body": "Your giftee in “{group}” told you where to deliver the gift. The pickup point is on the “My giftee” page."
+      },
+      "gift_shipped": {
+        "title": "Your Secret Santa sent a gift",
+        "body": "Your Secret Santa in “{group}” sent you a gift. The tracking number and pickup code are on the “My Santa” page."
       }
     }
   },
@@ -631,5 +639,45 @@
     "notLinked": "This chat is not connected to an account. You can connect it in your profile on the website.",
     "failed": "Something went wrong. Please try again a bit later.",
     "openApp": "Open the app"
+  },
+  "delivery": {
+    "pointTitle": "Where to deliver your gift",
+    "pointLead": "If you can't meet in person, your Santa can ship the gift. Add a pickup point or parcel locker: only your Secret Santa will see it.",
+    "pointLabel": "Pickup point or parcel locker",
+    "pointPlaceholder": "Kaspi parcel locker, Almaty, MEGA mall, entrance 2",
+    "pointHint": "No home address, name or phone: your Santa ships to their own account and sends you the pickup code.",
+    "pointHintHidden": "In this group your Santa doesn't know who you are. Pick a point that doesn't give you away, for example near work or in a mall.",
+    "pointInvalid": "Enter the pickup point address: 3 to 300 characters.",
+    "save": "Save pickup point",
+    "remove": "Remove pickup point",
+    "saved": "Saved. Your Santa will see it on their page.",
+    "removed": "Pickup point removed.",
+    "giverTitle": "Delivery",
+    "giverLead": "Ship the gift to this point on your own account and send the tracking number or pickup code. Your giftee won't learn who sent it.",
+    "giverNoPoint": "Your giftee hasn't added a pickup point yet. Hand the gift over in person or ask in the chat. We'll notify you when a point appears.",
+    "giverPoint": "Giftee's pickup point",
+    "serviceLabel": "Delivery service",
+    "servicePlaceholder": "Kaspi Delivery, Kazpost, CDEK…",
+    "trackingLabel": "Tracking number",
+    "codeLabel": "Pickup code",
+    "codeHint": "The code your giftee uses to open the locker or collect the parcel.",
+    "trackingWarning": "Some services show the sender's name for a tracking number. If unsure, send only the pickup code.",
+    "needTracking": "Enter a tracking number or a pickup code.",
+    "send": "Tell my giftee",
+    "update": "Update details",
+    "cancel": "Cancel shipment",
+    "sentStatus": "Sent {date}. Your giftee sees these details.",
+    "sentToast": "Done: your giftee has been notified.",
+    "cancelled": "Shipment cancelled.",
+    "incomingTitle": "Your Santa sent you a gift",
+    "incomingSentAt": "Sent {date}",
+    "incomingService": "Service",
+    "incomingTracking": "Tracking number",
+    "incomingCode": "Pickup code",
+    "incomingWait": "Your Santa hasn't shipped the gift yet. When they do, the tracking number and pickup code will appear here.",
+    "incomingNoPoint": "Want to get your gift at a pickup point? Add one, and your Santa can ship it anonymously.",
+    "incomingPoint": "Your point: {point}",
+    "editPoint": "Change pickup point",
+    "setPoint": "Add a pickup point"
   }
 }

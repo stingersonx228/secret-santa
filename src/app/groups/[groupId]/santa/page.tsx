@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { IncomingShipment } from "@/components/delivery/IncomingShipment";
 import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StateMessage } from "@/components/ui/StateMessage";
@@ -23,7 +24,13 @@ export default async function SantaPage({ params }: PageProps<"/groups/[groupId]
   if (!chat) return <StateMessage icon={<SantaHatIcon className="size-6" />} title={t("santa.noDrawTitle")} text={t("santa.noDrawText")} />;
   if (chat.santa_left) return <StateMessage icon={<HeartCrackIcon className="size-6" />} title={t("santa.leftTitle")} text={t("santa.leftText")} />;
 
-  const { data: thanks } = await supabase.from("thanks").select("body, photo_path, updated_at").eq("chat_id", chat.chat_id).maybeSingle();
+  const [{ data: thanks }, { data: shipRows }, { data: pointRows }] = await Promise.all([
+    supabase.from("thanks").select("body, photo_path, updated_at").eq("chat_id", chat.chat_id).maybeSingle(),
+    supabase.rpc("get_incoming_shipment", { p_group_id: groupId }),
+    supabase.rpc("get_my_delivery_point", { p_group_id: groupId }),
+  ]);
+  const ship = shipRows?.[0];
+  const format = await getFormatter();
   const photoUrl = await signedThanksPhoto(supabase, thanks?.photo_path ?? null, thanks?.updated_at);
 
   return (
@@ -44,6 +51,12 @@ export default async function SantaPage({ params }: PageProps<"/groups/[groupId]
         {t("santa.openChat")}
       </Link>
     </Card>
+    <IncomingShipment
+      groupId={groupId}
+      point={pointRows?.[0]?.point ?? null}
+      shipment={ship ? { service: ship.service, tracking: ship.tracking, pickupCode: ship.pickup_code } : null}
+      sentAtLabel={ship ? format.dateTime(new Date(ship.sent_at), { dateStyle: "long", timeStyle: "short" }) : null}
+    />
     <ThanksForm chatId={chat.chat_id} userId={user.id} initialBody={thanks?.body ?? null} initialPhotoUrl={photoUrl} />
     </>
   );

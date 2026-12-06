@@ -408,6 +408,30 @@ export type Database = {
         }
         Relationships: []
       }
+      thanks: {
+        Row: {
+          body: string
+          chat_id: string
+          created_at: string
+          photo_path: string | null
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          chat_id: string
+          created_at?: string
+          photo_path?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          chat_id?: string
+          created_at?: string
+          photo_path?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       wishlist_items: {
         Row: {
           comment: string | null
@@ -671,6 +695,22 @@ export type Database = {
       reset_demo: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      send_thanks: {
+        Args: { p_body: string; p_chat_id: string; p_photo_path?: string }
+        Returns: {
+          body: string
+          chat_id: string
+          created_at: string
+          photo_path: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "thanks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       send_message: {
         Args: { p_body: string; p_chat_id: string; p_client_id: string }

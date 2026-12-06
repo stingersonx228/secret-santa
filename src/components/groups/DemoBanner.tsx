@@ -29,7 +29,7 @@ export function DemoBanner() {
 
   return (
     <div className="mx-auto mt-1 flex w-full max-w-3xl flex-col gap-2 px-4 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-night-high/70 px-4 py-3 ring-1 ring-wire">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-night-high/70 py-1.5 pr-1.5 pl-4 ring-1 ring-wire">
         <p className="min-w-0 flex-1 text-sm text-frost">{t("demoBanner")}</p>
         <Button variant="ghost" className="min-h-10 shrink-0 px-3 text-sm" loading={pending} onClick={reset}>
           {t("demoReset")}

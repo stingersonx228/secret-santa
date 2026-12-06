@@ -228,6 +228,17 @@
     "avatarType": "Use JPG, PNG or WebP.",
     "avatarSize": "The file is larger than 2 MB.",
     "avatarFailed": "Couldn't upload the photo.",
+    "avatarPresetsTitle": "Or pick a ready-made one",
+    "avatarPreset": {
+      "reindeer": "Red-nosed reindeer",
+      "snowman": "Snowman",
+      "santa-hat": "Santa hat",
+      "gift": "Gift box",
+      "fir-tree": "Fir tree",
+      "penguin": "Penguin in a scarf",
+      "gingerbread": "Gingerbread man",
+      "snow-owl": "Snowy owl"
+    },
     "language": "Language for the app and emails",
     "logout": "Sign out",
     "deleteTitle": "Delete account",

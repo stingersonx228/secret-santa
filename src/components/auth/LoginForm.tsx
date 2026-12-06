@@ -83,6 +83,7 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <div className="flex flex-col gap-6">
       <Card className="flex flex-col gap-4">
+        {next.startsWith("/join") ? <p className="font-semibold text-amber">{t("joinHint")}</p> : null}
         {step === "email" ? (
           <form onSubmit={sendCode} className="flex flex-col gap-4" noValidate>
             <Field
@@ -96,7 +97,6 @@ export function LoginForm({ next }: { next: string }) {
               required
             />
             <Button type="submit" loading={pending === "email"}>{t("sendCode")}</Button>
-            <p className="text-sm text-muted">{t("spamHint")}</p>
           </form>
         ) : (
           <form onSubmit={verify} className="flex flex-col gap-4" noValidate>
@@ -126,7 +126,7 @@ export function LoginForm({ next }: { next: string }) {
               {/* flex-wrap: подпись «организатор» (в казахском длинная) уходит на вторую строку, а не вылезает из кнопки. */}
               <span className="flex min-w-0 flex-wrap items-baseline justify-center gap-x-1.5 py-1.5 text-center leading-tight">
                 {locale === "en" ? hero.en : hero.ru}
-                {"role" in hero ? <span className="text-xs font-normal text-muted">· {t("organizer")}</span> : null}
+                {"role" in hero ? <span className="text-sm font-normal text-muted">· {t("organizer")}</span> : null}
               </span>
             </Button>
           ))}

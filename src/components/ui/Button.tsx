@@ -8,7 +8,7 @@ type Size = "md" | "lg";
 const variants: Record<Variant, string> = {
   primary: "wood-face wood-face--amber hover:-translate-y-0.5 active:translate-y-px",
   secondary: "wood-face hover:-translate-y-0.5 active:translate-y-px",
-  ghost: "text-snow hover:bg-night-high",
+  ghost: "bg-snow/5 text-snow ring-1 ring-inset ring-wire hover:bg-night-high hover:ring-wire-strong",
   danger: "bg-coral text-amber-ink hover:brightness-110 active:translate-y-px",
 };
 

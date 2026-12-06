@@ -5,6 +5,7 @@
   },
   "common": {
     "appName": "Secret Santa",
+    "snow": "Let it snow",
     "loading": "Loading…",
     "retry": "Try again",
     "errorTitle": "Something went wrong",

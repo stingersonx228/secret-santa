@@ -145,7 +145,7 @@ export function WishlistEditor({ memberId, doNotGift, sizes, items, budget }: { 
                 <WishlistItemView
                   item={item}
                   budget={budget}
-                  action={<Button variant="ghost" className="min-h-10 shrink-0 px-3 text-sm text-berry" loading={busyId === item.id} onClick={() => removeItem(item.id)}>{t("remove")}</Button>}
+                  action={<Button variant="ghost" className="min-h-10 shrink-0 px-3 text-sm text-berry" loading={busyId === item.id} aria-label={`${t("remove")}: ${item.title}`} onClick={() => removeItem(item.id)}>{t("remove")}</Button>}
                 />
               </li>
             ))}

@@ -52,7 +52,7 @@ export function ExclusionsEditor({ groupId, members, sets }: { groupId: string; 
             {sets.map((s) => (
               <li key={s.set_id} className="flex items-center justify-between gap-3 py-3">
                 <p className="text-ink">{[...s.member_ids].sort((a, b) => order(a) - order(b)).map(name).join(" · ")}</p>
-                <Button variant="ghost" className="min-h-10 px-3 text-sm text-berry" loading={pending === s.set_id} onClick={() => remove(s.set_id)}>{t("remove")}</Button>
+                <Button variant="ghost" className="min-h-10 px-3 text-sm text-berry" loading={pending === s.set_id} aria-label={`${t("remove")}: ${[...s.member_ids].sort((a, b) => order(a) - order(b)).map(name).join(", ")}`} onClick={() => remove(s.set_id)}>{t("remove")}</Button>
               </li>
             ))}
           </ul>

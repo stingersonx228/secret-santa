@@ -82,7 +82,7 @@ export function InviteList({ invites, groupName, code, open }: { invites: Invite
                     {copied === i.invite_id ? t("copied") : t("copy")}
                   </Button>
                 ) : null}
-                <Button variant="ghost" className="min-h-10 px-3 text-sm text-berry" loading={pending === i.invite_id} onClick={() => remove(i)}>
+                <Button variant="ghost" className="min-h-10 px-3 text-sm text-berry" loading={pending === i.invite_id} aria-label={`${t("remove")}: ${i.name || i.email}`} onClick={() => remove(i)}>
                   {t("remove")}
                 </Button>
               </div>

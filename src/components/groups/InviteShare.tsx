@@ -25,8 +25,10 @@ export function InviteShare({ code }: { code: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="font-display text-4xl font-bold tracking-[0.2em] text-pine" aria-label={t("codeAria", { code: code.split("").join(" ") })}>
-        {code}
+      {/* aria-label на <p> читалки игнорируют: код читали одним словом. Отдельный текст для них, по буквам. */}
+      <p className="font-display text-4xl font-bold tracking-[0.2em] text-pine">
+        <span aria-hidden>{code}</span>
+        <span className="sr-only">{t("codeAria", { code: code.split("").join(" ") })}</span>
       </p>
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => copy("link")}>{copied === "link" ? t("copied") : t("shareLink")}</Button>

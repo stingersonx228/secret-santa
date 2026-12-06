@@ -438,3 +438,17 @@
 @keyframes reveal-pop {
   from { transform: scale(0.94) translateY(12px); }
 }
+
+/* Окно подтверждения: короткое появление снизу. Только сдвиг и масштаб, окно видно сразу. */
+.confirm-dialog[open] {
+  animation: confirm-in 220ms var(--ease-out-soft);
+}
+.confirm-dialog[open]::backdrop {
+  animation: confirm-fade 220ms var(--ease-out-soft);
+}
+@keyframes confirm-in {
+  from { transform: translateY(12px) scale(0.98); }
+}
+@keyframes confirm-fade {
+  from { opacity: 0; }
+}

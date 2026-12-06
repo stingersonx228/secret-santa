@@ -19,11 +19,15 @@ function localInput(days: number) {
 async function hero(browser: Browser, baseURL: string, name: string, next = "/groups"): Promise<Page> {
   const context = await browser.newContext({ baseURL, locale: "ru-RU", timezoneId: "Asia/Almaty", extraHTTPHeaders: { "Accept-Language": "ru" } });
   const page = await context.newPage();
-  page.on("dialog", (dialog) => dialog.accept(dialog.type() === "prompt" ? (page as Page & { promptAnswer?: string }).promptAnswer : undefined));
   await page.goto(`/login?next=${encodeURIComponent(next)}`);
   await page.getByRole("button", { name: new RegExp(`^${name}`) }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
   return page;
+}
+
+/** Подтвердить действие в нашем окне (раньше это был window.confirm). */
+async function confirmIn(page: Page, label: string) {
+  await page.getByRole("dialog").getByRole("button", { name: label }).click();
 }
 
 const membersHeading = (page: Page) => page.getByRole("heading", { name: /^Участники \(\d+\)$/ });
@@ -94,6 +98,7 @@ test("полный цикл формирования группы", async ({ bro
   // 7. Организатор исключает Дану: её исключения снимаются сами.
   await tomiris.goto(groupUrl);
   await memberRow(tomiris, "Малика").getByRole("button", { name: "Исключить" }).click();
+  await confirmIn(tomiris, "Исключить");
   await expect(membersHeading(tomiris)).toHaveText("Участники (2)");
   await tomiris.goto(`${groupUrl}/exclusions`);
   await expect(tomiris.getByText("Исключений нет.")).toBeVisible();
@@ -104,6 +109,7 @@ test("полный цикл формирования группы", async ({ bro
   await malika.waitForURL(new RegExp(`${groupUrl}$`));
   await askhat.goto(groupUrl);
   await askhat.getByRole("button", { name: "Выйти из группы" }).click();
+  await confirmIn(askhat, "Выйти из группы");
   await askhat.waitForURL(/\/groups$/);
   await expect(askhat.getByText(groupName)).toHaveCount(0);
 
@@ -111,10 +117,12 @@ test("полный цикл формирования группы", async ({ bro
   await tomiris.goto(groupUrl);
   await expect(tomiris.getByText("Чтобы выйти, сначала передайте роль организатора другому участнику.")).toBeVisible();
   await memberRow(tomiris, "Малика").getByRole("button", { name: "Сделать организатором" }).click();
+  await confirmIn(tomiris, "Сделать организатором");
   // Ждём ответа сервера: строка Малики показывает новую роль, только потом вкладка «Настройки» пропадает.
   await expect(memberRow(tomiris, "Малика")).toContainText("организатор", { timeout: 15_000 });
   await expect(tomiris.getByRole("link", { name: "Настройки" })).toHaveCount(0, { timeout: 15_000 });
   await tomiris.getByRole("button", { name: "Выйти из группы" }).click();
+  await confirmIn(tomiris, "Выйти из группы");
   await tomiris.waitForURL(/\/groups$/);
 
   // 10. Новый организатор правит название и удаляет группу (подтверждение вводом названия).
@@ -125,8 +133,12 @@ test("полный цикл формирования группы", async ({ bro
   await malika.waitForURL(new RegExp(`${groupUrl}$`));
   await expect(malika.getByRole("heading", { level: 1, name: renamed })).toBeVisible();
   await malika.goto(`${groupUrl}/settings`);
-  (malika as Page & { promptAnswer?: string }).promptAnswer = renamed;
   await malika.getByRole("button", { name: "Удалить группу" }).click();
+  const dialog = malika.getByRole("dialog");
+  // Кнопка удаления недоступна, пока не введено точное название.
+  await expect(dialog.getByRole("button", { name: "Удалить группу" })).toBeDisabled();
+  await dialog.getByRole("textbox").fill(renamed);
+  await dialog.getByRole("button", { name: "Удалить группу" }).click();
   await malika.waitForURL(/\/groups$/);
   await expect(malika.getByText(renamed)).toHaveCount(0);
 

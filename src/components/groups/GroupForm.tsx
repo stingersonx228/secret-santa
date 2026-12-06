@@ -81,8 +81,11 @@ export function GroupForm({ initial }: { initial?: Initial }) {
         p_draw_at: locked ? undefined : v.drawAt.toISOString(),
         p_exchange_at: v.exchangeAt.toISOString(),
       });
-      setPending(false);
-      if (error) return setFormError(errorText(error));
+      // При успехе кнопка остаётся занятой до перехода: иначе повторный клик успевал отправить форму ещё раз.
+      if (error) {
+        setPending(false);
+        return setFormError(errorText(error));
+      }
       router.push(`/groups/${initial.id}`);
       router.refresh();
     } else {
@@ -93,8 +96,11 @@ export function GroupForm({ initial }: { initial?: Initial }) {
         p_draw_at: v.drawAt.toISOString(),
         p_exchange_at: v.exchangeAt.toISOString(),
       });
-      setPending(false);
-      if (error || !data) return setFormError(errorText(error));
+      // Повторный клик, пока идёт переход, создавал вторую такую же группу.
+      if (error || !data) {
+        setPending(false);
+        return setFormError(errorText(error));
+      }
       router.push(`/groups/${data.id}`);
       router.refresh();
     }

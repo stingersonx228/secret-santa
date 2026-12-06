@@ -27,8 +27,11 @@ export function DeleteGroup({ groupId, name }: { groupId: string; name: string }
     if (!ok) return;
     setPending(true);
     const { error: err } = await createClient().rpc("delete_group", { p_group_id: groupId });
-    setPending(false);
-    if (err) return setError(errorText(err));
+    // При успехе кнопка занята до перехода: повторный клик отправлял запрос второй раз и показывал ошибку.
+    if (err) {
+      setPending(false);
+      return setError(errorText(err));
+    }
     router.push("/groups");
     router.refresh();
   };

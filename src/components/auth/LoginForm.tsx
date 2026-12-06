@@ -56,8 +56,11 @@ export function LoginForm({ next }: { next: string }) {
     setError(null);
     setPending("code");
     const { error: err } = await createClient().auth.verifyOtp({ email, token, type: "email" });
-    setPending(null);
-    if (err) return setError(t("codeWrong"));
+    // При успехе кнопки заняты до перехода: повторная отправка уже использованного кода показывала «неверный код».
+    if (err) {
+      setPending(null);
+      return setError(t("codeWrong"));
+    }
     done();
   };
 
@@ -69,8 +72,11 @@ export function LoginForm({ next }: { next: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ hero }),
     }).catch(() => null);
-    setPending(null);
-    if (!res?.ok) return setError(t("demoFailed"));
+    // При успехе кнопки героев заняты до перехода: клик по другому герою, пока грузится страница, менял сессию на лету.
+    if (!res?.ok) {
+      setPending(null);
+      return setError(t("demoFailed"));
+    }
     done();
   };
 

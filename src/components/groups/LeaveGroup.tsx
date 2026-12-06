@@ -20,8 +20,11 @@ export function LeaveGroup({ groupId }: { groupId: string }) {
     if (!(await confirm({ title: t("confirmLeave"), confirmLabel: t("leave"), danger: true }))) return;
     setPending(true);
     const { error: err } = await createClient().rpc("leave_group", { p_group_id: groupId });
-    setPending(false);
-    if (err) return setError(errorText(err));
+    // При успехе кнопка занята до перехода: повторный клик отправлял запрос второй раз и показывал ошибку.
+    if (err) {
+      setPending(false);
+      return setError(errorText(err));
+    }
     router.push("/groups");
     router.refresh();
   };

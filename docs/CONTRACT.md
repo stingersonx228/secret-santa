@@ -329,6 +329,18 @@ supabase.channel(`chat:${chatId}`)
 - **Письма:** pg_cron раз в минуту отправляет неотправленное за последние сутки через Mailjet API (`pg_net`). Ключи в Supabase Vault: `mailjet_api_key`, `mailjet_secret_key`, адрес отправителя `mail_sender_email` (подтверждённый в Mailjet), опционально `site_url`. Без ключей писем нет, лента работает. На `@demo.santa.test` письма не шлются.
 - **Коды входа (OTP)** идут не через эту очередь, а через SMTP в настройках Supabase Auth (Gmail с паролем приложения: письмо уходит из самого Gmail и не падает в спам).
 - Анонимность: в уведомлениях получателя нет id дарителя (тест в `supabase/tests/notifications.mjs`).
+
+### 4.2 Telegram-бот (бонус, v1.13)
+- **Включение.** Бот работает, только когда заданы Vault `telegram_bot_token` и `telegram_webhook_secret` (≥ 16 символов) и переменные Vercel `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (тот же секрет). Нет чего-то — выключено: карточки в профиле нет, вебхук `503 { error: 'TELEGRAM_DISABLED' }`, `private.send_pending_telegram()` возвращает 0. Шаги для человека — README, раздел «Telegram-бот».
+- **Таблица `telegram_links`** (`user_id` PK, `chat_id` unique, `linked_at`). Клиент читает только свою строку и только `user_id`, `linked_at`: `from('telegram_links').select('linked_at').maybeSingle()`; `chat_id` не отдаётся даже владельцу. Писать напрямую нельзя. Удаляется вместе с аккаунтом. Токены привязки лежат в `private.telegram_link_tokens` (только sha256), через API не видны.
+- **`telegram_link_token()` → text** (authenticated). Новый одноразовый токен: 64 hex-символа, живёт 15 минут, прежние токены пользователя гаснут. Фронт строит ссылку `https://t.me/<TELEGRAM_BOT_USERNAME>?start=<токен>` и раз в 3 с проверяет `telegram_links`, пока ссылка жива.
+- **`telegram_unlink()` → boolean** (authenticated). Отключить из профиля; `true`, если привязка была.
+- **`telegram_link(p_secret, p_token, p_chat_id)` → text locale** (только anon, вызывает вебхук). Привязывает чат к владельцу токена, токен сгорает. Один чат — один аккаунт (чат, привязанный к другому аккаунту, переезжает). Ошибки: `NOT_AUTHENTICATED` (`details` = `telegram_secret`: секрет не совпал с Vault или его нет), `VALIDATION_FAILED` (`token`, `chat_id`), `NOT_FOUND` (токена нет, истёк или уже использован).
+- **`telegram_unlink_chat(p_secret, p_chat_id)` → text locale | null** (только anon, команда `/stop`). `null`, если чат не был привязан. Ошибки: `NOT_AUTHENTICATED`, `VALIDATION_FAILED`.
+- **Почему anon безопасен.** `service_role` в Next.js не используется, поэтому вебхук ходит в базу анонимным ключом. Без секрета вебхука (он есть только в Vercel, Vault и у Telegram) обе RPC отвечают `NOT_AUTHENTICATED`. Привязка дополнительно требует живой токен, а его выдают только самому вошедшему пользователю: 244 бита случайности, 15 минут, один раз, в базе только хеш. Худший случай утечки секрета — отвязать чужой чат по `chat_id` (`/stop`); привязать чужой аккаунт без его токена нельзя. Вебхук сверяет заголовок `X-Telegram-Bot-Api-Secret-Token` за постоянное время до любого обращения к базе.
+- **Вебхук `POST /api/telegram/webhook`.** Только личные чаты. `/start <токен>` — привязка, `/start` и любой другой текст — приветствие, `/stop` — отвязка. Ответ бота идёт в теле ответа вебхука (`method: sendMessage`), поэтому токен бота серверу Next.js не нужен. Язык ответа: после привязки и `/stop` — язык профиля, иначе язык клиента Telegram (kk/ru/en, по умолчанию ru). Тексты в `messages/*.json` → `telegram.*`. Под ответом кнопка Web App «Открыть приложение» (если `NEXT_PUBLIC_SITE_URL` на https). Коды: `200`, `401 { error: 'FORBIDDEN' }`, `503 { error: 'TELEGRAM_DISABLED' }`.
+- **Отправка.** pg_cron `send-telegram` раз в минуту: до 50 уведомлений за сутки с `telegram_sent_at is null` тем, у кого есть привязка, и только созданных после привязки. Текст — `title` (жирным) и `body` из `notifications` (те же анонимные тексты, что в ленте и письмах), кнопка «Открыть» ведёт на `site_url || link`. Отдельная метка `notifications.telegram_sent_at`, `email_sent_at` не трогается. В запросе нет id пользователей.
+
 ## 5. Вход
 
 - Email OTP (6 цифр) через `supabase.auth.signInWithOtp({ email })` → `supabase.auth.verifyOtp({ email, token, type: 'email' })`. В шаблоне письма `{{ .Token }}`. Magic link не используем как основной: он ломается при открытии на другом устройстве и от предзагрузки ссылок почтовыми сканерами.
@@ -352,6 +364,7 @@ supabase.channel(`chat:${chatId}`)
 |---|---|
 | автозапуск жеребьёвки | 5 мин |
 | отправка очереди писем | 1 мин |
+| отправка уведомлений в Telegram (`send-telegram`) | 1 мин |
 | напоминания за 3 и 1 день до `exchange_at` | 1 час (с дедупликацией) |
 | защита от засыпания | внешний пинг раз в сутки (Vercel Cron → лёгкий эндпоинт, читающий БД); см. REQUESTS |
 
@@ -428,3 +441,4 @@ supabase.channel(`chat:${chatId}`)
 - v1.11 (2026-12-06): картинки вишлиста только из бакета `wishlist`, аватар только из нашего проекта; RPC `reset_demo()` (только демо-герой, раз в минуту), ночной сброс удаляет только группы демо-героев; демо-герои переименованы.
 - v1.10 (2026-12-06): бонус 2 «Товар по ссылке»: `/api/unfurl`, новые поля `wishlist_items` (`price`, `currency`, `brand`, `specs`), код ошибки `UNFURL_FAILED`.
 - v1.9 (2026-12-06): защита демо-аккаунтов (по аудиту): нельзя удалить, нельзя сменить пароль и почту; ночной сброс демо. Новый код ошибки `DEMO_ACCOUNT`.
+- v1.13 (2026-12-06): бонус «Telegram-бот» (§4.2): таблица `telegram_links`, колонка `notifications.telegram_sent_at`, RPC `telegram_link_token`, `telegram_unlink` (authenticated) и `telegram_link`, `telegram_unlink_chat` (anon + секрет вебхука), вебхук `POST /api/telegram/webhook`, pg_cron `send-telegram`. Миграция `20261206065931_telegram.sql`, на прод не применена.

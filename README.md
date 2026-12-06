@@ -54,8 +54,11 @@
 | Новогодний дизайн, адаптив | `src/app/globals.css`, `src/components/{forest,garland,landing}` | Playwright: проекты mobile (Pixel 7) и desktop |
 | Ключи не в репозитории | `.gitignore` (`.env*`), `.env.example` | секретов в истории нет; `service_role` не используется нигде |
 | Работает 7 дней после дедлайна | Vercel + Supabase, `vercel.json` (Cron раз в сутки на `/api/health`) | `curl https://secret-santa-tau-liard.vercel.app/api/health` → `{"ok":true,"db":"up"}` |
+| Бонус: подсказка подарка с ИИ (по вишлисту, «что не дарить», размерам и бюджету) | `src/lib/ai/giftIdeas.ts`, `POST /api/gift-ideas`, карточка «Идеи подарка» на «Кому я дарю» | Gemini (`GEMINI_API_KEY`, JSON по схеме) или Claude (`ANTHROPIC_API_KEY`), ответ проверяется схемой zod; в модель не уходят имена и группа. Без ключей идеи собираются из вишлиста по правилам (`giftIdeas.test.ts`) |
 | Бонус: локализация kk / ru / en | `messages/*.json`, `src/i18n` | `src/i18n/messages.test.ts`: каталоги полные, kk не копия ru |
 | Бонус: раскрытие с анимацией и благодарность с фото | `RevealPanel.tsx` (волна гирлянды), `ThanksForm.tsx` / `ThanksCard.tsx`, RPC `send_thanks`, приватный бакет `thanks` | `supabase/tests/thanks.mjs`: пишет только получатель своего чата, видят только две стороны, файл только из папки получателя; `e2e/thanks.spec.ts`: фото доходит до Санты. Фото пережимается в браузере, EXIF с геометкой стирается |
+| Бонус: товар по ссылке (фото, название, бренд, характеристики; цена и значок бюджета там, где магазин её отдаёт) | `src/lib/unfurl`, `POST /api/unfurl`, `src/components/wishlist` | `src/lib/unfurl/*.test.ts`: разбор JSON-LD / microdata / OpenGraph, защита от SSRF (в том числе на живом сервере на localhost). Wildberries работает на проде: название, фото, бренд и характеристики, а цену WB в открытом доступе не отдаёт, её вписывают руками. Картинка товара копируется в наш Storage, чтобы браузер дарителя не ходил на чужие серверы. Kaspi отвечает серверам дата-центров `429`, поэтому для него одного запрос идёт через публичный ридер страниц r.jina.ai (наружу уходит только ссылка на товар, HTML разбираем сами): название, фото, бренд и цена. Ozon закрыт антиботом: честный отказ и ручная форма |
+| Бонус: Telegram-бот (уведомления, привязка аккаунта, кнопка «Открыть приложение») | `POST /api/telegram/webhook`, `src/lib/telegram`, `TelegramLink.tsx` в профиле, миграция `telegram.sql` (RPC `telegram_link_token` / `telegram_link` / `telegram_unlink*`, отправка `private.send_pending_telegram` через pg_cron + pg_net) | `supabase/tests/telegram.mjs`: токен привязки однократный и живёт 15 минут, чужой и выдуманный не привязывают, без секрета вебхука RPC не работают, привязку видит только владелец (без chat_id), аноним таблицу не читает, в Telegram уходит тот же анонимный текст со ссылкой на сайт и только после привязки; `src/lib/telegram/*.test.ts`, `route.test.ts`: разбор апдейтов (zod), проверка секретного заголовка. Без токена бота всё выключено |
 | Бонус: товар по ссылке (фото, название, бренд, характеристики; цена и значок бюджета там, где магазин её отдаёт) | `src/lib/unfurl`, `POST /api/unfurl`, `src/components/wishlist` | `src/lib/unfurl/*.test.ts`: разбор JSON-LD / microdata / OpenGraph, защита от SSRF (в том числе на живом сервере на localhost). Wildberries работает на проде: название, фото, бренд и характеристики, а цену WB в открытом доступе не отдаёт, её вписывают руками. Картинка товара копируется в наш Storage, чтобы браузер дарителя не ходил на чужие серверы. Kaspi и Ozon отвечают серверам дата-центров `429` / антиботом: на проде форма остаётся ручной, локально Kaspi подтягивается полностью |
 | Бонус: групповая складчина (учёт и статусы, без реальных платежей) | вкладка «Складчина» `src/app/groups/[groupId]/pool`, `src/components/pool`, таблицы `pools`, `pool_contributions`, RPC `create_pool`, `pledge_to_pool`, `set_contribution_transferred`, `withdraw_contribution`, `set_pool_status`, `get_group_pools`, `get_pool_contributions` | `supabase/tests/pool.mjs`: тот, кому собирают, не видит сбор и взносы ни select'ом, ни RPC (в том числе организатор), посторонний ничего, аноним — отказ; суммы > 0, ≤ цели, два знака; статус меняет только создатель; после «куплено» взносы заморожены. `src/components/pool/amount.test.ts`: разбор сумм |
 
@@ -134,8 +137,41 @@ pnpm test:db    # тесты прав и анонимности на встро�
 pnpm e2e        # Playwright, mobile и desktop
 ```
 
+### Telegram-бот (включает человек, один раз)
+
+Пока бот не настроен, он выключен: карточки в профиле нет, вебхук отвечает `503`, cron ничего не шлёт.
+
+Перед шагами миграция `supabase/migrations/20261206065931_telegram.sql` должна быть применена к базе.
+
+1. В Telegram у [@BotFather](https://t.me/BotFather): `/newbot` → имя и username (например, `SecretSantaKzBot`). Сохранить токен вида `123456:ABC…`.
+2. Придумать секрет вебхука: `openssl rand -hex 32`.
+3. Supabase → SQL Editor (токен бота живёт только в Vault):
+   ```sql
+   select vault.create_secret('<токен бота>', 'telegram_bot_token');
+   select vault.create_secret('<секрет вебхука>', 'telegram_webhook_secret');
+   -- если ещё нет: адрес сайта для ссылок в уведомлениях
+   select vault.create_secret('https://secret-santa-tau-liard.vercel.app', 'site_url');
+   ```
+4. Vercel → Settings → Environment Variables (Production): `TELEGRAM_BOT_USERNAME=<username без @>`, `TELEGRAM_WEBHOOK_SECRET=<тот же секрет>`. Затем Redeploy.
+5. Подключить вебхук:
+   ```bash
+   curl -sS "https://api.telegram.org/bot<токен бота>/setWebhook" \
+     -d url=https://secret-santa-tau-liard.vercel.app/api/telegram/webhook \
+     -d secret_token=<секрет вебхука> \
+     -d allowed_updates='["message"]' -d drop_pending_updates=true
+   curl -sS "https://api.telegram.org/bot<токен бота>/getWebhookInfo"   # url задан, last_error_message пустой
+   ```
+6. Кнопка меню «Открыть приложение» (Web App):
+   ```bash
+   curl -sS "https://api.telegram.org/bot<токен бота>/setChatMenuButton" -H 'content-type: application/json' \
+     -d '{"menu_button":{"type":"web_app","text":"Открыть приложение","web_app":{"url":"https://secret-santa-tau-liard.vercel.app"}}}'
+   ```
+   Или в @BotFather: `/mybots` → бот → Bot Settings → Configure Menu Button.
+7. Проверка: профиль → «Подключить Telegram» → «Открыть Telegram» → «Запустить». Бот ответит «Telegram подключён», карточка в профиле сменится сама. Следующее уведомление придёт в бота в течение минуты. Отключить: кнопка в профиле или `/stop`.
+
 ## Ограничения (честно)
 
+- **Telegram.** Отправка из базы через pg_net без ожидания ответа: если человек заблокировал бота, уведомление в Telegram молча теряется (в ленте 🔔 оно есть). Уведомления, созданные до привязки, в Telegram не шлём.
 - **Почта.** Своего домена нет, поэтому письма уходят с подтверждённого адреса через Mailjet и могут попасть в спам. Те же уведомления всегда есть в ленте 🔔 в приложении.
 - **Группа из 3 человек.** Анонимность математически условна: исключив себя и своего получателя, участник вычисляет своего Санту. Приложение предупреждает об этом перед жеребьёвкой.
 - **Равномерность жеребьёвки.** Выборка с отказами даёт точное равномерное распределение. При очень плотных исключениях, когда попытки кончаются, работает запасной путь через паросочетание: он всегда находит допустимый вариант, но равномерность там приблизительная.

@@ -140,6 +140,17 @@
       "youGive": "You're giving to",
       "lead": "The draw picked your giftee. Only you know the name.",
       "open": "Open the envelope"
+    },
+    "ideas": {
+      "title": "Gift ideas",
+      "lead": "Based on the wishlist, interests and budget. No names are shared.",
+      "cta": "Suggest ideas",
+      "again": "More ideas",
+      "loading": "Thinking…",
+      "sourceAi": "Ideas suggested by AI from the wishlist and budget.",
+      "sourceFallback": "Ideas put together from the wishlist and budget.",
+      "failed": "Couldn't come up with ideas. Try again.",
+      "rateLimited": "Too many requests. Wait a couple of minutes."
     }
   },
   "home": {
@@ -210,7 +221,14 @@
     "deleteText": "We'll delete your name, photo and email. Before the draw you leave your groups; after it you become a \"left member\" and your pairs are rearranged.",
     "deleteConfirm": "Delete your account forever? This can't be undone.",
     "delete": "Delete account",
-    "privacy": "We only store your name, photo and email."
+    "privacy": "We only store your name, photo and email.",
+    "telegramTitle": "Telegram notifications",
+    "telegramText": "Get notifications about the draw, chat messages and the gift exchange in Telegram too.",
+    "telegramConnect": "Connect Telegram",
+    "telegramOpen": "Open Telegram",
+    "telegramWaiting": "Press “Start” in the bot. The link works for 15 minutes; this page will update by itself.",
+    "telegramLinked": "Telegram is connected: notifications go to the bot.",
+    "telegramDisconnect": "Disconnect Telegram"
   },
   "groups": {
     "title": "My groups",
@@ -515,5 +533,14 @@
     "cancelConfirmText": "The collection closes and shares no longer change. This cannot be undone.",
     "cancelConfirmLabel": "Cancel collection",
     "boughtConfirmLabel": "Yes, bought"
+  },
+  "telegram": {
+    "welcome": "Hi! I am the Secret Santa bot: I will let you know when the draw is done, when a chat message arrives or when the gift exchange is close. To turn notifications on, open your profile on the website and press “Connect Telegram”.",
+    "linked": "Done, Telegram is connected. Secret Santa notifications will arrive here. To turn them off: /stop or the button in your profile.",
+    "linkFailed": "This link has expired or was already used. Open your profile on the website and press “Connect Telegram” again.",
+    "stopped": "Notifications are off. You can turn them back on in your profile on the website.",
+    "notLinked": "This chat is not connected to an account. You can connect it in your profile on the website.",
+    "failed": "Something went wrong. Please try again a bit later.",
+    "openApp": "Open the app"
   }
 }

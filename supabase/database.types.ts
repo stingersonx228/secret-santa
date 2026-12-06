@@ -341,6 +341,7 @@ export type Database = {
           kind: string
           link: string | null
           read_at: string | null
+          telegram_sent_at: string | null
           title: string
           user_id: string
         }
@@ -356,6 +357,7 @@ export type Database = {
           kind: string
           link?: string | null
           read_at?: string | null
+          telegram_sent_at?: string | null
           title: string
           user_id: string
         }
@@ -370,6 +372,7 @@ export type Database = {
           kind?: string
           link?: string | null
           read_at?: string | null
+          telegram_sent_at?: string | null
           title?: string
           user_id?: string
         }
@@ -514,6 +517,24 @@ export type Database = {
           display_name?: string
           id?: string
           locale?: string
+        }
+        Relationships: []
+      }
+      telegram_links: {
+        Row: {
+          chat_id: number
+          linked_at: string
+          user_id: string
+        }
+        Insert: {
+          chat_id: number
+          linked_at?: string
+          user_id: string
+        }
+        Update: {
+          chat_id?: number
+          linked_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -902,6 +923,16 @@ export type Database = {
       set_received: {
         Args: { p_group_id: string; p_value: boolean }
         Returns: undefined
+      }
+      telegram_link: {
+        Args: { p_chat_id: number; p_secret: string; p_token: string }
+        Returns: string
+      }
+      telegram_link_token: { Args: Record<PropertyKey, never>; Returns: string }
+      telegram_unlink: { Args: Record<PropertyKey, never>; Returns: boolean }
+      telegram_unlink_chat: {
+        Args: { p_chat_id: number; p_secret: string }
+        Returns: string | null
       }
       transfer_ownership: {
         Args: { p_group_id: string; p_member_id: string }

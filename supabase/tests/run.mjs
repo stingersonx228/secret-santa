@@ -5,7 +5,7 @@ import { readdirSync } from 'node:fs';
 
 const migrations = readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql')).sort()
   .map((f) => `supabase/migrations/${f}`).join(',');
-const scenarios = ['supabase/tests/m1-rights.mjs', 'supabase/tests/demo-seed.mjs', 'supabase/tests/draw.mjs', 'supabase/tests/chat.mjs', 'supabase/tests/reveal-delete.mjs', 'supabase/tests/notifications.mjs', 'supabase/tests/thanks.mjs', 'supabase/tests/pool.mjs', 'supabase/tests/differential.mjs'];
+const scenarios = ['supabase/tests/m1-rights.mjs', 'supabase/tests/demo-seed.mjs', 'supabase/tests/draw.mjs', 'supabase/tests/chat.mjs', 'supabase/tests/reveal-delete.mjs', 'supabase/tests/notifications.mjs', 'supabase/tests/thanks.mjs', 'supabase/tests/telegram.mjs', 'supabase/tests/pool.mjs', 'supabase/tests/differential.mjs'];
 
 for (const [i, scenario] of scenarios.entries()) {
   const args = ['supabase/tests/harness.mjs', '--repo', '.', '--migrations', migrations, '--scenario', scenario];
